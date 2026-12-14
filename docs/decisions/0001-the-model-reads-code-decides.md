@@ -1,42 +1,42 @@
-# 1. The model reads, code decides, a person approves
+# 1. The model reads, code checks, a person approves
 
-Date: 2026-12-14
+14 December 2026
 
-## What happened
+## What I tried
 
-Before writing any code, the smallest local vision model that fits a 6 GB laptop GPU
-(`gemma3:4b`, through Ollama) was asked to read one clean, computer-generated invoice
-(`samples/invoices/kzr-2026-0001.png`) into JSON.
+Before writing code I wanted to see how well a small local model reads an invoice. I used
+`gemma3:4b` through Ollama because it fits a 6 GB laptop GPU. The invoice was a clean generated
+image, `samples/invoices/kzr-2026-0001.png`.
 
 | | |
 | --- | --- |
-| Fields read correctly | both tax numbers, date, order number, 3 lines (name, quantity, unit, price, total), subtotal, VAT, amount payable |
-| Read wrong | invoice number: `KZR2020600004871` for `KZR2026000004871` |
-| Read almost right | seller name: `á` for `â` |
-| Speed, model already loaded | about 61 tokens a second on an RTX 4050 Laptop GPU |
-| First call | about a minute, almost all of it loading the model |
+| Read correctly | both tax numbers, date, order number, all 3 lines, subtotal, VAT, amount payable |
+| Read wrong | invoice number, `KZR2020600004871` instead of `KZR2026000004871` |
+| Nearly right | seller name, `á` instead of `â` |
+| Speed with the model loaded | about 61 tokens per second on an RTX 4050 laptop GPU |
+| First call | about a minute, mostly loading the model |
 
-A second run gave the same wrong invoice number. The error is systematic, not noise.
+A second run gave the same wrong invoice number.
 
-This is one invoice. It is an observation that shaped the design, not a measurement of accuracy.
-The measurement is the 50-invoice test set on the roadmap.
+This is one invoice, so it is not an accuracy number. The real number will come from the
+50-invoice test set.
 
-## Decision
+## What I decided
 
-1. A model's answer is never posted as read. It is parsed into a strict schema, then checked by
-   code that uses only arithmetic and published formats.
-2. A failed check marks a field for the person who approves. Nothing is posted without approval.
-3. Reading the same image twice and comparing is **not** used as a safeguard: the same model makes
-   the same mistake twice.
+1. The model's answer is never saved as it is. It goes into a strict schema and then through
+   checks that only use arithmetic and known formats.
+2. A failed check marks the field for the person who approves. Nothing is saved without approval.
+3. I don't read the same image twice to compare. The model made the same mistake both times, so
+   two matching answers prove nothing.
 
-## What this costs
+## Weak spots
 
-- Checks only catch what has a rule. A misread product name has none.
-- An invoice number misread *within* the right year would still pass. A second reader (OCR) for
-  long digit strings will be tried on the test set and kept only if it measurably helps.
+- A check needs a rule. A misread product name has no rule.
+- If the invoice number is misread but the year part is still right, it passes. I will try OCR as
+  a second reader for long numbers and keep it only if the test set shows it helps.
 
-## Not chosen
+## What I didn't pick
 
-- **A larger model.** It does not fit the GPU, runs partly on the CPU and is slower. Whether it is
-  more accurate is unknown until the test set exists.
-- **A cloud model.** The point of the project is that invoices do not leave the machine.
+- A bigger model. It doesn't fit the GPU, so it would be slower. I don't know yet if it reads
+  better.
+- A cloud model. Invoices should not leave the machine.

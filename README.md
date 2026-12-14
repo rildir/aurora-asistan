@@ -1,35 +1,37 @@
 # Aurora Asistan
 
-A local AI assistant for a small ERP. It reads a purchase invoice from a photo, checks what it read
-in plain code, and proposes the ledger entry. A person approves before anything is posted.
+I'm building an AI assistant for a small ERP. You give it a photo of a purchase invoice, it reads
+the fields, checks them and prepares the accounting entry. A person approves before anything is
+saved.
 
-Everything runs on your own machine with [Ollama](https://ollama.com). No invoice leaves it.
+It runs on your own computer with [Ollama](https://ollama.com), so invoices stay on your machine.
 
-> **Status: early.** The invoice schema and the checks are here and tested. The reader, the ledger
-> and the interface are being built in the open, one small step a day. See the roadmap below.
+This is an early version. Right now the repo has the invoice schema and the checks, with tests.
+The reader, the ledger and the screen are next. I push small steps as I go.
 
-## Why
+## Why I check everything the model reads
 
-A vision model reads a clean invoice almost perfectly, and "almost" is the problem. On the first
-run of this project, `gemma3:4b` read every amount, both tax numbers and all three lines of a
-sample invoice correctly, and swapped two digits of the invoice number. It did it twice in a row.
-Nothing in the answer looked wrong.
+On day one I gave `gemma3:4b` a clean sample invoice. It got every amount, both tax numbers and
+all three lines right. It also read the invoice number as `KZR2020600004871` when the paper says
+`KZR2026000004871`. I ran it again and got the same wrong number.
 
-So the rule this project is built on: **the model reads, code decides whether it can be true, a
-person approves.** The swapped digits are caught because an e-invoice number carries its year, and
-that year did not match the invoice date. The case is a test in this repo.
+Nothing in the answer looked wrong, and that is the scary part. So in this project the model only
+reads. Plain code checks if the result can be true, and a person has the last word.
 
-## What is checked today
+That wrong number is caught now. An e-invoice number has the year inside it, and 2020 did not
+match the invoice date. It is one of the tests.
 
-| Check | Catches |
+## Checks so far
+
+| Check | What it catches |
 | --- | --- |
-| Tax number (VKN) checksum | most misread digits and swaps |
-| e-invoice number format and year | misread invoice numbers |
-| quantity × unit price = line total | a misread amount in a line |
-| lines add up to the subtotal | a missing or misread line |
-| subtotal + VAT = amount payable | a misread total |
+| Tax number (VKN) checksum | most misread digits |
+| Invoice number format and year | a misread invoice number |
+| Quantity × unit price = line total | a wrong amount in a line |
+| Lines add up to the subtotal | a missing or wrong line |
+| Subtotal + VAT = amount payable | a wrong total |
 
-Each finding names one field and says why, so the approval screen can mark that field.
+Each failed check points at one field, so the approval screen can highlight it.
 
 ## Run the tests
 
@@ -38,22 +40,18 @@ pip install -e ".[dev]"
 pytest
 ```
 
-## Roadmap
+## What's next
 
 - [x] Invoice schema and checks
-- [ ] Reader: photo or PDF to the schema, through Ollama
-- [ ] A test set of 50 invoices, with field-by-field accuracy published here
-- [ ] Ledger: suppliers, purchase orders, journal entries; matching an invoice to its order
+- [ ] Reader, from photo or PDF to the schema, through Ollama
+- [ ] A test set of 50 invoices, with the accuracy for each field written here
+- [ ] Ledger with suppliers, purchase orders and journal entries
 - [ ] Approval screen
-- [ ] Questions in plain Turkish over the documents and the data, read-only
+- [ ] Questions in Turkish about the documents and the data, read-only
 
-## Decisions
+Notes on why I made each choice are in [docs/decisions](docs/decisions).
 
-Why things are the way they are is written down in [docs/decisions](docs/decisions).
-
-## Data
-
-Every company, tax number and amount in this repository is fictional.
+All companies, tax numbers and amounts in this repo are made up.
 
 ## License
 

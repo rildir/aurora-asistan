@@ -6,8 +6,8 @@ saved.
 
 It runs on your own computer with [Ollama](https://ollama.com), so invoices stay on your machine.
 
-This is an early version. Right now the repo has the invoice schema and the checks, with tests.
-The reader, the ledger and the screen are next. I push small steps as I go.
+This is an early version. Right now it reads an invoice image from the command line and runs the
+checks. The ledger and the screen are next. I push small steps as I go.
 
 ## Why I check everything the model reads
 
@@ -33,17 +33,30 @@ match the invoice date. It is one of the tests.
 
 Each failed check points at one field, so the approval screen can highlight it.
 
-## Run the tests
+## Try it
+
+You need Python 3.11 or newer and Ollama with a vision model.
 
 ```
+ollama pull gemma3:4b
 pip install -e ".[dev]"
+aurora read samples/invoices/kzr-2026-0001.png
+```
+
+It prints the invoice as JSON and lists the fields that need a second look. The first call is slow
+because Ollama loads the model.
+
+To run the tests, which need no model:
+
+```
 pytest
 ```
 
 ## What's next
 
 - [x] Invoice schema and checks
-- [ ] Reader, from photo or PDF to the schema, through Ollama
+- [x] Reader, from an image to the schema, through Ollama
+- [ ] PDF input
 - [ ] A test set of 50 invoices, with the accuracy for each field written here
 - [ ] Ledger with suppliers, purchase orders and journal entries
 - [ ] Approval screen

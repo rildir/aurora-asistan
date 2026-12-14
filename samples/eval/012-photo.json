@@ -1,0 +1,21 @@
+{
+  "satici_adi": "Akçağlayan Temizlik Ürünleri San. A.Ş.",
+  "satici_vkn": "1731008134",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "AKC2026246929857",
+  "fatura_tarihi": "01.06.2026",
+  "siparis_no": null,
+  "kalemler": [
+    {
+      "ad": "Yüzey temizleyici 5 L",
+      "miktar": "120",
+      "birim": "bidon",
+      "birim_fiyat": "164.50",
+      "tutar": "19740.00"
+    }
+  ],
+  "ara_toplam": "19740.00",
+  "kdv": "3948.00",
+  "odenecek_tutar": "23688.00"
+}

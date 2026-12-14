@@ -1,0 +1,21 @@
+{
+  "satici_adi": "Değirmenönü Kırtasiye Ltd. Şti.",
+  "satici_vkn": "9437145892",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "DGR2026430748115",
+  "fatura_tarihi": "12.11.2026",
+  "siparis_no": "SA-2026-9791",
+  "kalemler": [
+    {
+      "ad": "Koli bandı 45 mm x 100 m",
+      "miktar": "1",
+      "birim": "adet",
+      "birim_fiyat": "31.75",
+      "tutar": "31.75"
+    }
+  ],
+  "ara_toplam": "31.75",
+  "kdv": "3.18",
+  "odenecek_tutar": "34.93"
+}

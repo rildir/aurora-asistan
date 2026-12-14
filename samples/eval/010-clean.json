@@ -1,0 +1,35 @@
+{
+  "satici_adi": "Yıldıztepe Gıda Toptan Tic. Ltd. Şti.",
+  "satici_vkn": "1264627893",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "A-396468",
+  "fatura_tarihi": "27.08.2026",
+  "siparis_no": "SA-2026-8180",
+  "kalemler": [
+    {
+      "ad": "Ahşap vidası 4x40 mm",
+      "miktar": "2",
+      "birim": "kg",
+      "birim_fiyat": "111.84",
+      "tutar": "223.68"
+    },
+    {
+      "ad": "Ayçiçek yağı 18 L",
+      "miktar": "20",
+      "birim": "teneke",
+      "birim_fiyat": "1420.75",
+      "tutar": "28415.00"
+    },
+    {
+      "ad": "Çelik dübel 10x100 mm",
+      "miktar": "24",
+      "birim": "kutu",
+      "birim_fiyat": "287.49",
+      "tutar": "6899.76"
+    }
+  ],
+  "ara_toplam": "35538.44",
+  "kdv": "7107.69",
+  "odenecek_tutar": "42646.13"
+}

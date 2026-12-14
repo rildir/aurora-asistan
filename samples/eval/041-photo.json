@@ -1,0 +1,56 @@
+{
+  "satici_adi": "Yıldıztepe Gıda Toptan Tic. Ltd. Şti.",
+  "satici_vkn": "6713951203",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "YTG2026134633442",
+  "fatura_tarihi": "27.04.2026",
+  "siparis_no": "SA-2026-8457",
+  "kalemler": [
+    {
+      "ad": "LED ampul 9 W",
+      "miktar": "1",
+      "birim": "adet",
+      "birim_fiyat": "42.30",
+      "tutar": "42.30"
+    },
+    {
+      "ad": "Şehirlerarası nakliye bedeli",
+      "miktar": "20",
+      "birim": "sefer",
+      "birim_fiyat": "6750.00",
+      "tutar": "135000.00"
+    },
+    {
+      "ad": "Ayçiçek yağı 18 L",
+      "miktar": "40",
+      "birim": "teneke",
+      "birim_fiyat": "1420.75",
+      "tutar": "56830.00"
+    },
+    {
+      "ad": "Oluklu mukavva koli 40x30x25 cm",
+      "miktar": "5",
+      "birim": "adet",
+      "birim_fiyat": "16.56",
+      "tutar": "82.80"
+    },
+    {
+      "ad": "Koli bandı 45 mm x 100 m",
+      "miktar": "12",
+      "birim": "adet",
+      "birim_fiyat": "31.75",
+      "tutar": "381.00"
+    },
+    {
+      "ad": "Kulp 128 mm mat siyah",
+      "miktar": "2",
+      "birim": "adet",
+      "birim_fiyat": "43.07",
+      "tutar": "86.14"
+    }
+  ],
+  "ara_toplam": "192422.24",
+  "kdv": "1924.22",
+  "odenecek_tutar": "194346.46"
+}

@@ -1,0 +1,28 @@
+{
+  "satici_adi": "Yıldıztepe Gıda Toptan Tic. Ltd. Şti.",
+  "satici_vkn": "5476051640",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "YTG2026447225709",
+  "fatura_tarihi": "26.07.2026",
+  "siparis_no": "SA-2026-4600",
+  "kalemler": [
+    {
+      "ad": "Yüzey temizleyici 5 L",
+      "miktar": "40",
+      "birim": "bidon",
+      "birim_fiyat": "189.18",
+      "tutar": "7567.20"
+    },
+    {
+      "ad": "Ahşap vidası 4x40 mm",
+      "miktar": "120",
+      "birim": "kg",
+      "birim_fiyat": "97.25",
+      "tutar": "11670.00"
+    }
+  ],
+  "ara_toplam": "19237.20",
+  "kdv": "192.37",
+  "odenecek_tutar": "19429.57"
+}

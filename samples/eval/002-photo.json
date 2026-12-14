@@ -1,0 +1,35 @@
+{
+  "satici_adi": "Akçağlayan Temizlik Ürünleri San. A.Ş.",
+  "satici_vkn": "8891077748",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "AKC2026932112622",
+  "fatura_tarihi": "28.01.2026",
+  "siparis_no": "SA-2026-6198",
+  "kalemler": [
+    {
+      "ad": "Ayçiçek yağı 18 L",
+      "miktar": "5",
+      "birim": "teneke",
+      "birim_fiyat": "1633.86",
+      "tutar": "8169.30"
+    },
+    {
+      "ad": "Çelik dübel 10x100 mm",
+      "miktar": "250",
+      "birim": "kutu",
+      "birim_fiyat": "224.99",
+      "tutar": "56247.50"
+    },
+    {
+      "ad": "Palet 80x120 cm",
+      "miktar": "40",
+      "birim": "adet",
+      "birim_fiyat": "415.00",
+      "tutar": "16600.00"
+    }
+  ],
+  "ara_toplam": "81016.80",
+  "kdv": "16203.36",
+  "odenecek_tutar": "97220.16"
+}

@@ -1,0 +1,35 @@
+{
+  "satici_adi": "Gökçeöz Mobilya Aksesuarları A.Ş.",
+  "satici_vkn": "7038907712",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "GKC2026089760658",
+  "fatura_tarihi": "31.10.2026",
+  "siparis_no": "SA-2026-1092",
+  "kalemler": [
+    {
+      "ad": "Ahşap vidası 4x40 mm",
+      "miktar": "2",
+      "birim": "kg",
+      "birim_fiyat": "111.84",
+      "tutar": "223.68"
+    },
+    {
+      "ad": "İş eldiveni nitril",
+      "miktar": "2",
+      "birim": "çift",
+      "birim_fiyat": "33.24",
+      "tutar": "66.48"
+    },
+    {
+      "ad": "Şehirlerarası nakliye bedeli",
+      "miktar": "8",
+      "birim": "sefer",
+      "birim_fiyat": "6750.00",
+      "tutar": "54000.00"
+    }
+  ],
+  "ara_toplam": "54290.16",
+  "kdv": "10858.03",
+  "odenecek_tutar": "65148.19"
+}

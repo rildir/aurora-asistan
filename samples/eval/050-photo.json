@@ -1,0 +1,42 @@
+{
+  "satici_adi": "Akçağlayan Temizlik Ürünleri San. A.Ş.",
+  "satici_vkn": "5980453207",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "B-992866",
+  "fatura_tarihi": "15.02.2026",
+  "siparis_no": "SA-2026-3393",
+  "kalemler": [
+    {
+      "ad": "Palet 80x120 cm",
+      "miktar": "5",
+      "birim": "adet",
+      "birim_fiyat": "477.25",
+      "tutar": "2386.25"
+    },
+    {
+      "ad": "İş eldiveni nitril",
+      "miktar": "8",
+      "birim": "çift",
+      "birim_fiyat": "26.01",
+      "tutar": "208.08"
+    },
+    {
+      "ad": "Yüzey temizleyici 5 L",
+      "miktar": "8",
+      "birim": "bidon",
+      "birim_fiyat": "189.18",
+      "tutar": "1513.44"
+    },
+    {
+      "ad": "Oluklu mukavva koli 40x30x25 cm",
+      "miktar": "12",
+      "birim": "adet",
+      "birim_fiyat": "18.40",
+      "tutar": "220.80"
+    }
+  ],
+  "ara_toplam": "4328.57",
+  "kdv": "865.71",
+  "odenecek_tutar": "5194.28"
+}

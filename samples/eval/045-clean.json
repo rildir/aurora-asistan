@@ -1,0 +1,21 @@
+{
+  "satici_adi": "Kuzeyrüzgâr Ambalaj San. ve Tic. A.Ş.",
+  "satici_vkn": "2630143653",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "KZR2026518433331",
+  "fatura_tarihi": "04.04.2026",
+  "siparis_no": "SA-2026-0836",
+  "kalemler": [
+    {
+      "ad": "LED ampul 9 W",
+      "miktar": "20",
+      "birim": "adet",
+      "birim_fiyat": "38.07",
+      "tutar": "761.40"
+    }
+  ],
+  "ara_toplam": "761.40",
+  "kdv": "7.61",
+  "odenecek_tutar": "769.01"
+}

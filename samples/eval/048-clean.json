@@ -1,0 +1,56 @@
+{
+  "satici_adi": "Kuzeyrüzgâr Ambalaj San. ve Tic. A.Ş.",
+  "satici_vkn": "5977485951",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "KZR2026658454200",
+  "fatura_tarihi": "30.10.2026",
+  "siparis_no": null,
+  "kalemler": [
+    {
+      "ad": "Ayçiçek yağı 18 L",
+      "miktar": "60",
+      "birim": "teneke",
+      "birim_fiyat": "1633.86",
+      "tutar": "98031.60"
+    },
+    {
+      "ad": "İş eldiveni nitril",
+      "miktar": "40",
+      "birim": "çift",
+      "birim_fiyat": "28.90",
+      "tutar": "1156.00"
+    },
+    {
+      "ad": "Tükenmez kalem mavi",
+      "miktar": "60",
+      "birim": "kutu",
+      "birim_fiyat": "86.00",
+      "tutar": "5160.00"
+    },
+    {
+      "ad": "Koli bandı 45 mm x 100 m",
+      "miktar": "120",
+      "birim": "adet",
+      "birim_fiyat": "28.58",
+      "tutar": "3429.60"
+    },
+    {
+      "ad": "Oluklu mukavva koli 40x30x25 cm",
+      "miktar": "60",
+      "birim": "adet",
+      "birim_fiyat": "18.40",
+      "tutar": "1104.00"
+    },
+    {
+      "ad": "Şehirlerarası nakliye bedeli",
+      "miktar": "1",
+      "birim": "sefer",
+      "birim_fiyat": "6750.00",
+      "tutar": "6750.00"
+    }
+  ],
+  "ara_toplam": "115631.20",
+  "kdv": "23126.24",
+  "odenecek_tutar": "138757.44"
+}

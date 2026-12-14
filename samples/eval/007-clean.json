@@ -1,0 +1,70 @@
+{
+  "satici_adi": "Özışık Elektrik Malzemeleri Ltd. Şti.",
+  "satici_vkn": "8605834728",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "OZI2026939115173",
+  "fatura_tarihi": "26.11.2026",
+  "siparis_no": "SA-2026-5576",
+  "kalemler": [
+    {
+      "ad": "Ahşap vidası 4x40 mm",
+      "miktar": "12",
+      "birim": "kg",
+      "birim_fiyat": "97.25",
+      "tutar": "1167.00"
+    },
+    {
+      "ad": "Oluklu mukavva koli 40x30x25 cm",
+      "miktar": "3",
+      "birim": "adet",
+      "birim_fiyat": "21.16",
+      "tutar": "63.48"
+    },
+    {
+      "ad": "Streç film 50 cm x 300 m",
+      "miktar": "24",
+      "birim": "rulo",
+      "birim_fiyat": "212.50",
+      "tutar": "5100.00"
+    },
+    {
+      "ad": "Şehirlerarası nakliye bedeli",
+      "miktar": "2",
+      "birim": "sefer",
+      "birim_fiyat": "6750.00",
+      "tutar": "13500.00"
+    },
+    {
+      "ad": "Tükenmez kalem mavi",
+      "miktar": "24",
+      "birim": "kutu",
+      "birim_fiyat": "98.90",
+      "tutar": "2373.60"
+    },
+    {
+      "ad": "A4 fotokopi kâğıdı 80 g",
+      "miktar": "60",
+      "birim": "paket",
+      "birim_fiyat": "134.90",
+      "tutar": "8094.00"
+    },
+    {
+      "ad": "Şeker 25 kg",
+      "miktar": "12",
+      "birim": "çuval",
+      "birim_fiyat": "1185.00",
+      "tutar": "14220.00"
+    },
+    {
+      "ad": "Kâğıt havlu 6'lı",
+      "miktar": "2",
+      "birim": "koli",
+      "birim_fiyat": "312.00",
+      "tutar": "624.00"
+    }
+  ],
+  "ara_toplam": "45142.08",
+  "kdv": "9028.42",
+  "odenecek_tutar": "54170.50"
+}

@@ -1,0 +1,49 @@
+{
+  "satici_adi": "Değirmenönü Kırtasiye Ltd. Şti.",
+  "satici_vkn": "7068318412",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "DGR2026835873035",
+  "fatura_tarihi": "17.04.2026",
+  "siparis_no": "SA-2026-5667",
+  "kalemler": [
+    {
+      "ad": "Şehirlerarası nakliye bedeli",
+      "miktar": "1",
+      "birim": "sefer",
+      "birim_fiyat": "6750.00",
+      "tutar": "6750.00"
+    },
+    {
+      "ad": "Ayçiçek yağı 18 L",
+      "miktar": "3",
+      "birim": "teneke",
+      "birim_fiyat": "1420.75",
+      "tutar": "4262.25"
+    },
+    {
+      "ad": "Ahşap vidası 4x40 mm",
+      "miktar": "24",
+      "birim": "kg",
+      "birim_fiyat": "97.25",
+      "tutar": "2334.00"
+    },
+    {
+      "ad": "Oluklu mukavva koli 40x30x25 cm",
+      "miktar": "5",
+      "birim": "adet",
+      "birim_fiyat": "21.16",
+      "tutar": "105.80"
+    },
+    {
+      "ad": "İş eldiveni nitril",
+      "miktar": "12",
+      "birim": "çift",
+      "birim_fiyat": "28.90",
+      "tutar": "346.80"
+    }
+  ],
+  "ara_toplam": "13798.85",
+  "kdv": "1379.89",
+  "odenecek_tutar": "15178.74"
+}

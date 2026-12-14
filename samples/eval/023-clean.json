@@ -1,0 +1,56 @@
+{
+  "satici_adi": "Kuzeyrüzgâr Ambalaj San. ve Tic. A.Ş.",
+  "satici_vkn": "9082843020",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "KZR2026648804071",
+  "fatura_tarihi": "14.05.2026",
+  "siparis_no": "SA-2026-0548",
+  "kalemler": [
+    {
+      "ad": "Kâğıt havlu 6'lı",
+      "miktar": "12",
+      "birim": "koli",
+      "birim_fiyat": "312.00",
+      "tutar": "3744.00"
+    },
+    {
+      "ad": "Şehirlerarası nakliye bedeli",
+      "miktar": "1",
+      "birim": "sefer",
+      "birim_fiyat": "6750.00",
+      "tutar": "6750.00"
+    },
+    {
+      "ad": "Ahşap vidası 4x40 mm",
+      "miktar": "8",
+      "birim": "kg",
+      "birim_fiyat": "87.53",
+      "tutar": "700.24"
+    },
+    {
+      "ad": "Menteşe 35 mm frenli",
+      "miktar": "120",
+      "birim": "adet",
+      "birim_fiyat": "23.60",
+      "tutar": "2832.00"
+    },
+    {
+      "ad": "Kulp 128 mm mat siyah",
+      "miktar": "120",
+      "birim": "adet",
+      "birim_fiyat": "33.71",
+      "tutar": "4045.20"
+    },
+    {
+      "ad": "Streç film 50 cm x 300 m",
+      "miktar": "5",
+      "birim": "rulo",
+      "birim_fiyat": "244.38",
+      "tutar": "1221.90"
+    }
+  ],
+  "ara_toplam": "19293.34",
+  "kdv": "1929.33",
+  "odenecek_tutar": "21222.67"
+}

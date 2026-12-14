@@ -1,0 +1,42 @@
+{
+  "satici_adi": "Yıldıztepe Gıda Toptan Tic. Ltd. Şti.",
+  "satici_vkn": "8890526186",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "YTG2026509649819",
+  "fatura_tarihi": "27.09.2026",
+  "siparis_no": "SA-2026-3883",
+  "kalemler": [
+    {
+      "ad": "Koli bandı 45 mm x 100 m",
+      "miktar": "250",
+      "birim": "adet",
+      "birim_fiyat": "28.58",
+      "tutar": "7145.00"
+    },
+    {
+      "ad": "A4 fotokopi kâğıdı 80 g",
+      "miktar": "20",
+      "birim": "paket",
+      "birim_fiyat": "134.90",
+      "tutar": "2698.00"
+    },
+    {
+      "ad": "Şeker 25 kg",
+      "miktar": "8",
+      "birim": "çuval",
+      "birim_fiyat": "1185.00",
+      "tutar": "9480.00"
+    },
+    {
+      "ad": "Çelik dübel 10x100 mm",
+      "miktar": "5",
+      "birim": "kutu",
+      "birim_fiyat": "249.99",
+      "tutar": "1249.95"
+    }
+  ],
+  "ara_toplam": "20572.95",
+  "kdv": "4114.59",
+  "odenecek_tutar": "24687.54"
+}

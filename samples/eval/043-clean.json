@@ -1,0 +1,42 @@
+{
+  "satici_adi": "Çınaraltı Hırdavat ve Yapı Malz. A.Ş.",
+  "satici_vkn": "7263563112",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "CNR2026048707719",
+  "fatura_tarihi": "26.08.2026",
+  "siparis_no": "SA-2026-9970",
+  "kalemler": [
+    {
+      "ad": "Tükenmez kalem mavi",
+      "miktar": "20",
+      "birim": "kutu",
+      "birim_fiyat": "77.40",
+      "tutar": "1548.00"
+    },
+    {
+      "ad": "Şehirlerarası nakliye bedeli",
+      "miktar": "60",
+      "birim": "sefer",
+      "birim_fiyat": "6750.00",
+      "tutar": "405000.00"
+    },
+    {
+      "ad": "Ayçiçek yağı 18 L",
+      "miktar": "60",
+      "birim": "teneke",
+      "birim_fiyat": "1420.75",
+      "tutar": "85245.00"
+    },
+    {
+      "ad": "Ahşap vidası 4x40 mm",
+      "miktar": "12",
+      "birim": "kg",
+      "birim_fiyat": "87.53",
+      "tutar": "1050.36"
+    }
+  ],
+  "ara_toplam": "492843.36",
+  "kdv": "49284.34",
+  "odenecek_tutar": "542127.70"
+}

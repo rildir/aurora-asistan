@@ -1,0 +1,35 @@
+{
+  "satici_adi": "Şimşekoğlu Lojistik Hizmetleri A.Ş.",
+  "satici_vkn": "7524171284",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "A-319144",
+  "fatura_tarihi": "07.01.2026",
+  "siparis_no": null,
+  "kalemler": [
+    {
+      "ad": "Menteşe 35 mm frenli",
+      "miktar": "12",
+      "birim": "adet",
+      "birim_fiyat": "23.60",
+      "tutar": "283.20"
+    },
+    {
+      "ad": "İş eldiveni nitril",
+      "miktar": "20",
+      "birim": "çift",
+      "birim_fiyat": "28.90",
+      "tutar": "578.00"
+    },
+    {
+      "ad": "Çelik dübel 10x100 mm",
+      "miktar": "20",
+      "birim": "kutu",
+      "birim_fiyat": "249.99",
+      "tutar": "4999.80"
+    }
+  ],
+  "ara_toplam": "5861.00",
+  "kdv": "1172.20",
+  "odenecek_tutar": "7033.20"
+}

@@ -1,0 +1,42 @@
+{
+  "satici_adi": "Şimşekoğlu Lojistik Hizmetleri A.Ş.",
+  "satici_vkn": "7828945884",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "SMS2026780337337",
+  "fatura_tarihi": "26.06.2026",
+  "siparis_no": "SA-2026-6010",
+  "kalemler": [
+    {
+      "ad": "Şeker 25 kg",
+      "miktar": "2",
+      "birim": "çuval",
+      "birim_fiyat": "1185.00",
+      "tutar": "2370.00"
+    },
+    {
+      "ad": "Ahşap vidası 4x40 mm",
+      "miktar": "12",
+      "birim": "kg",
+      "birim_fiyat": "97.25",
+      "tutar": "1167.00"
+    },
+    {
+      "ad": "Streç film 50 cm x 300 m",
+      "miktar": "2",
+      "birim": "rulo",
+      "birim_fiyat": "191.25",
+      "tutar": "382.50"
+    },
+    {
+      "ad": "LED ampul 9 W",
+      "miktar": "250",
+      "birim": "adet",
+      "birim_fiyat": "48.65",
+      "tutar": "12162.50"
+    }
+  ],
+  "ara_toplam": "16082.00",
+  "kdv": "3216.40",
+  "odenecek_tutar": "19298.40"
+}

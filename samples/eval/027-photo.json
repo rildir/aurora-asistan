@@ -1,0 +1,42 @@
+{
+  "satici_adi": "Kuzeyrüzgâr Ambalaj San. ve Tic. A.Ş.",
+  "satici_vkn": "7743585312",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "KZR2026913079402",
+  "fatura_tarihi": "19.04.2026",
+  "siparis_no": "SA-2026-5014",
+  "kalemler": [
+    {
+      "ad": "Çelik dübel 10x100 mm",
+      "miktar": "20",
+      "birim": "kutu",
+      "birim_fiyat": "249.99",
+      "tutar": "4999.80"
+    },
+    {
+      "ad": "Streç film 50 cm x 300 m",
+      "miktar": "20",
+      "birim": "rulo",
+      "birim_fiyat": "244.38",
+      "tutar": "4887.60"
+    },
+    {
+      "ad": "Ayçiçek yağı 18 L",
+      "miktar": "2",
+      "birim": "teneke",
+      "birim_fiyat": "1420.75",
+      "tutar": "2841.50"
+    },
+    {
+      "ad": "Kulp 128 mm mat siyah",
+      "miktar": "20",
+      "birim": "adet",
+      "birim_fiyat": "37.45",
+      "tutar": "749.00"
+    }
+  ],
+  "ara_toplam": "13477.90",
+  "kdv": "2695.58",
+  "odenecek_tutar": "16173.48"
+}

@@ -1,0 +1,21 @@
+{
+  "satici_adi": "Gökçeöz Mobilya Aksesuarları A.Ş.",
+  "satici_vkn": "4720803935",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "GKC2026988786982",
+  "fatura_tarihi": "17.10.2026",
+  "siparis_no": "SA-2026-3355",
+  "kalemler": [
+    {
+      "ad": "Çelik dübel 10x100 mm",
+      "miktar": "250",
+      "birim": "kutu",
+      "birim_fiyat": "287.49",
+      "tutar": "71872.50"
+    }
+  ],
+  "ara_toplam": "71872.50",
+  "kdv": "7187.25",
+  "odenecek_tutar": "79059.75"
+}

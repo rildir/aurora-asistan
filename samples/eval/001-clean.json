@@ -1,0 +1,21 @@
+{
+  "satici_adi": "Değirmenönü Kırtasiye Ltd. Şti.",
+  "satici_vkn": "7099676647",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "DGR2026200766019",
+  "fatura_tarihi": "29.03.2026",
+  "siparis_no": "SA-2026-0502",
+  "kalemler": [
+    {
+      "ad": "Ahşap vidası 4x40 mm",
+      "miktar": "120",
+      "birim": "kg",
+      "birim_fiyat": "97.25",
+      "tutar": "11670.00"
+    }
+  ],
+  "ara_toplam": "11670.00",
+  "kdv": "116.70",
+  "odenecek_tutar": "11786.70"
+}

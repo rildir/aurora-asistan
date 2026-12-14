@@ -1,0 +1,35 @@
+{
+  "satici_adi": "Çınaraltı Hırdavat ve Yapı Malz. A.Ş.",
+  "satici_vkn": "9304572864",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "CNR2026998942306",
+  "fatura_tarihi": "17.07.2026",
+  "siparis_no": null,
+  "kalemler": [
+    {
+      "ad": "Kulp 128 mm mat siyah",
+      "miktar": "120",
+      "birim": "adet",
+      "birim_fiyat": "33.71",
+      "tutar": "4045.20"
+    },
+    {
+      "ad": "Koli bandı 45 mm x 100 m",
+      "miktar": "2",
+      "birim": "adet",
+      "birim_fiyat": "31.75",
+      "tutar": "63.50"
+    },
+    {
+      "ad": "Uzatma kablosu 5 m",
+      "miktar": "250",
+      "birim": "adet",
+      "birim_fiyat": "189.90",
+      "tutar": "47475.00"
+    }
+  ],
+  "ara_toplam": "51583.70",
+  "kdv": "10316.74",
+  "odenecek_tutar": "61900.44"
+}

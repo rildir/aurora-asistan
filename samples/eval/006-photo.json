@@ -1,0 +1,70 @@
+{
+  "satici_adi": "Şimşekoğlu Lojistik Hizmetleri A.Ş.",
+  "satici_vkn": "1745828046",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "SMS2026716398552",
+  "fatura_tarihi": "10.06.2026",
+  "siparis_no": null,
+  "kalemler": [
+    {
+      "ad": "Uzatma kablosu 5 m",
+      "miktar": "3",
+      "birim": "adet",
+      "birim_fiyat": "189.90",
+      "tutar": "569.70"
+    },
+    {
+      "ad": "Streç film 50 cm x 300 m",
+      "miktar": "40",
+      "birim": "rulo",
+      "birim_fiyat": "191.25",
+      "tutar": "7650.00"
+    },
+    {
+      "ad": "Çelik dübel 10x100 mm",
+      "miktar": "5",
+      "birim": "kutu",
+      "birim_fiyat": "249.99",
+      "tutar": "1249.95"
+    },
+    {
+      "ad": "Şeker 25 kg",
+      "miktar": "12",
+      "birim": "çuval",
+      "birim_fiyat": "1362.75",
+      "tutar": "16353.00"
+    },
+    {
+      "ad": "Ahşap vidası 4x40 mm",
+      "miktar": "2",
+      "birim": "kg",
+      "birim_fiyat": "97.25",
+      "tutar": "194.50"
+    },
+    {
+      "ad": "LED ampul 9 W",
+      "miktar": "60",
+      "birim": "adet",
+      "birim_fiyat": "38.07",
+      "tutar": "2284.20"
+    },
+    {
+      "ad": "Kulp 128 mm mat siyah",
+      "miktar": "12",
+      "birim": "adet",
+      "birim_fiyat": "33.71",
+      "tutar": "404.52"
+    },
+    {
+      "ad": "Menteşe 35 mm frenli",
+      "miktar": "2",
+      "birim": "adet",
+      "birim_fiyat": "23.60",
+      "tutar": "47.20"
+    }
+  ],
+  "ara_toplam": "28753.07",
+  "kdv": "5750.61",
+  "odenecek_tutar": "34503.68"
+}

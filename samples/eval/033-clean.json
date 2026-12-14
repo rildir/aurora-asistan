@@ -1,0 +1,42 @@
+{
+  "satici_adi": "Akçağlayan Temizlik Ürünleri San. A.Ş.",
+  "satici_vkn": "6158623384",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "AKC2026407633366",
+  "fatura_tarihi": "24.01.2026",
+  "siparis_no": "SA-2026-8114",
+  "kalemler": [
+    {
+      "ad": "Şehirlerarası nakliye bedeli",
+      "miktar": "8",
+      "birim": "sefer",
+      "birim_fiyat": "6075.00",
+      "tutar": "48600.00"
+    },
+    {
+      "ad": "Çelik dübel 10x100 mm",
+      "miktar": "8",
+      "birim": "kutu",
+      "birim_fiyat": "249.99",
+      "tutar": "1999.92"
+    },
+    {
+      "ad": "Şeker 25 kg",
+      "miktar": "60",
+      "birim": "çuval",
+      "birim_fiyat": "1185.00",
+      "tutar": "71100.00"
+    },
+    {
+      "ad": "Yüzey temizleyici 5 L",
+      "miktar": "20",
+      "birim": "bidon",
+      "birim_fiyat": "164.50",
+      "tutar": "3290.00"
+    }
+  ],
+  "ara_toplam": "124989.92",
+  "kdv": "24997.98",
+  "odenecek_tutar": "149987.90"
+}

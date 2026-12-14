@@ -1,0 +1,56 @@
+{
+  "satici_adi": "Özışık Elektrik Malzemeleri Ltd. Şti.",
+  "satici_vkn": "6002282590",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "OZI2026766485395",
+  "fatura_tarihi": "16.11.2026",
+  "siparis_no": "SA-2026-8995",
+  "kalemler": [
+    {
+      "ad": "A4 fotokopi kâğıdı 80 g",
+      "miktar": "12",
+      "birim": "paket",
+      "birim_fiyat": "134.90",
+      "tutar": "1618.80"
+    },
+    {
+      "ad": "Çelik dübel 10x100 mm",
+      "miktar": "12",
+      "birim": "kutu",
+      "birim_fiyat": "287.49",
+      "tutar": "3449.88"
+    },
+    {
+      "ad": "Streç film 50 cm x 300 m",
+      "miktar": "120",
+      "birim": "rulo",
+      "birim_fiyat": "191.25",
+      "tutar": "22950.00"
+    },
+    {
+      "ad": "İş eldiveni nitril",
+      "miktar": "8",
+      "birim": "çift",
+      "birim_fiyat": "26.01",
+      "tutar": "208.08"
+    },
+    {
+      "ad": "Palet 80x120 cm",
+      "miktar": "1",
+      "birim": "adet",
+      "birim_fiyat": "373.50",
+      "tutar": "373.50"
+    },
+    {
+      "ad": "Uzatma kablosu 5 m",
+      "miktar": "60",
+      "birim": "adet",
+      "birim_fiyat": "189.90",
+      "tutar": "11394.00"
+    }
+  ],
+  "ara_toplam": "39994.26",
+  "kdv": "3999.43",
+  "odenecek_tutar": "43993.69"
+}

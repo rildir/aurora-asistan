@@ -1,0 +1,21 @@
+{
+  "satici_adi": "Değirmenönü Kırtasiye Ltd. Şti.",
+  "satici_vkn": "7486712575",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "DGR2026493985783",
+  "fatura_tarihi": "26.03.2026",
+  "siparis_no": "SA-2026-2841",
+  "kalemler": [
+    {
+      "ad": "Kâğıt havlu 6'lı",
+      "miktar": "20",
+      "birim": "koli",
+      "birim_fiyat": "358.80",
+      "tutar": "7176.00"
+    }
+  ],
+  "ara_toplam": "7176.00",
+  "kdv": "1435.20",
+  "odenecek_tutar": "8611.20"
+}

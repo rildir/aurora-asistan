@@ -1,0 +1,42 @@
+{
+  "satici_adi": "Çınaraltı Hırdavat ve Yapı Malz. A.Ş.",
+  "satici_vkn": "1150905290",
+  "alici_adi": "Aurora Dağıtım ve Ticaret A.Ş.",
+  "alici_vkn": "7306148253",
+  "fatura_no": "CNR2026355761041",
+  "fatura_tarihi": "05.08.2026",
+  "siparis_no": "SA-2026-4517",
+  "kalemler": [
+    {
+      "ad": "Ahşap vidası 4x40 mm",
+      "miktar": "60",
+      "birim": "kg",
+      "birim_fiyat": "111.84",
+      "tutar": "6710.40"
+    },
+    {
+      "ad": "Kulp 128 mm mat siyah",
+      "miktar": "120",
+      "birim": "adet",
+      "birim_fiyat": "33.71",
+      "tutar": "4045.20"
+    },
+    {
+      "ad": "Streç film 50 cm x 300 m",
+      "miktar": "20",
+      "birim": "rulo",
+      "birim_fiyat": "191.25",
+      "tutar": "3825.00"
+    },
+    {
+      "ad": "Ayçiçek yağı 18 L",
+      "miktar": "60",
+      "birim": "teneke",
+      "birim_fiyat": "1278.68",
+      "tutar": "76720.80"
+    }
+  ],
+  "ara_toplam": "91301.40",
+  "kdv": "18260.28",
+  "odenecek_tutar": "109561.68"
+}

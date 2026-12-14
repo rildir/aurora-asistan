@@ -79,6 +79,42 @@ EXAMPLES = [
         },
     ),
     (
+        "en çok satan 3 kategori hangisi",
+        {
+            "metric": "satis_adedi",
+            "group_by": ["kategori"],
+            "filters": [],
+            "period": "tum_zamanlar",
+            "month": 0,
+            "sort": "desc",
+            "limit": 3,
+        },
+    ),
+    (
+        "geçen hafta en az satış yapan mağazalar",
+        {
+            "metric": "ciro",
+            "group_by": ["sube"],
+            "filters": [],
+            "period": "son_7_gun",
+            "month": 0,
+            "sort": "asc",
+            "limit": 0,
+        },
+    ),
+    (
+        "en kalabalık 3 nişanı sırala",
+        {
+            "metric": "misafir_sayisi",
+            "group_by": ["etkinlik"],
+            "filters": [{"dimension": "etkinlik_turu", "value": "nişan"}],
+            "period": "tum_zamanlar",
+            "month": 0,
+            "sort": "desc",
+            "limit": 3,
+        },
+    ),
+    (
         "Personel devir oranımız nedir?",
         {
             "metric": NONE,
@@ -128,6 +164,9 @@ Kurallar:
 - Mekan, düğün, nişan, etkinlik, rezervasyon ya da misafir soruluyorsa mekan_cirosu,
   rezervasyon_sayisi ya da misafir_sayisi kullan. ciro yalnızca mağaza satışlarıdır.
 - "Vadesi geçmiş" deniyorsa vadesi_gecmis_alacak, denmiyorsa acik_alacak.
+- Sorular gündelik dille, küçük harfle ve soru işareti olmadan da yazılabilir. "Para kazandıran",
+  "gelir getiren", "satış yapan" ciro demektir; "en çok satan" satılan miktardır.
+- Tek tek düğün, nişan ya da etkinlik sıralanacaksa group_by "etkinlik" olur.
 - metric: sorunun istediği ölçü. Listede karşılığı yoksa ya da soru veriyi değiştirmek istiyorsa
   "{NONE}" yaz. Yakın bir ölçüyle idare etme.
 - group_by: "şubelere göre", "hangi ürün", "aylara göre" gibi ifadelerde ilgili kırılım. Tek bir

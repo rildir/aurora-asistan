@@ -50,7 +50,9 @@ def test_the_prompt_names_everything_in_the_catalog_and_today() -> None:
 
 def test_the_examples_in_the_prompt_are_not_evaluation_questions() -> None:
     prompt = prompt_for("x", TODAY)
-    assert not [q.text for q in load_questions(QUESTIONS) if q.text in prompt]
+    for name in ("questions.json", "questions-heldout.json", "questions-user.json"):
+        asked = load_questions(QUESTIONS.with_name(name))
+        assert not [q.text for q in asked if q.text in prompt], name
 
 
 def test_a_model_answer_becomes_a_plan() -> None:
@@ -354,3 +356,78 @@ def test_a_question_with_two_readings_is_right_under_either(db: sqlite3.Connecti
         "right",
         "wrong",
     ]
+
+
+# What gemma3:4b answered to questions a person typed, and to two it kept missing in my own set.
+USER_SLIPS = [
+    (
+        "questions-user.json",
+        "en az para kazandıran 5 düğünü sırala",
+        answer(
+            metric="mekan_cirosu",
+            filters=[{"dimension": "etkinlik_turu", "value": "dugun"}],
+            sort="asc",
+            limit=5,
+        ),
+    ),
+    (
+        "questions-user.json",
+        "en düşük mekan cirosu hakkında bilgi",
+        answer(metric="mekan_cirosu", sort="asc", limit=1),
+    ),
+    (
+        "questions-user.json",
+        "bu yıl yapılan düğünlerden en yüksek cirolu olanlardan 10 tane sırala",
+        answer(
+            filters=[{"dimension": "etkinlik_turu", "value": "dugun"}],
+            period="bu_yil",
+            sort="desc",
+            limit=10,
+        ),
+    ),
+    (
+        "questions.json",
+        "Vadesi geçmiş alacağı en yüksek 5 müşteri hangileri?",
+        answer(metric="vadesi_gecmis_alacak", sort="desc", limit=5),
+    ),
+    (
+        "questions.json",
+        "Aurora Bahçe'nin ağustos cirosu ne kadar?",
+        answer(filters=[{"dimension": "sube", "value": "Aurora Bahçe"}], period="ay", month=8),
+    ),
+]
+
+
+@pytest.mark.parametrize(("source", "question", "said"), USER_SLIPS)
+def test_slips_on_typed_questions_now_end_in_the_right_rows(
+    db: sqlite3.Connection, source: str, question: str, said: str
+) -> None:
+    reference = next(q for q in load_questions(QUESTIONS.with_name(source)) if q.text == question)
+    assert reference.plan is not None
+    got = ask(question, Says(said), db, TODAY)
+    assert not isinstance(got, Refusal), got
+    accepted = (reference.plan, *reference.also)
+    assert any(same_rows(run_plan(db, plan, TODAY), got) for plan in accepted)
+
+
+def test_a_ranking_with_nothing_to_rank_is_refused_not_answered_with_a_total(
+    db: sqlite3.Connection,
+) -> None:
+    got = ask("en düşük 3 tanesini göster", Says(answer(sort="asc", limit=3)), db, TODAY)
+    assert isinstance(got, Refusal)
+    assert "Neyi sıralamam" in got.reason
+
+
+def test_a_total_keeps_working_when_the_model_adds_a_stray_sort(db: sqlite3.Connection) -> None:
+    got = ask(
+        "Mekanların toplam cirosu?", Says(answer(metric="mekan_cirosu", sort="desc")), db, TODAY
+    )
+    assert not isinstance(got, Refusal)
+    assert len(got.rows) == 1
+
+
+def test_a_shop_question_is_not_moved_to_the_venue_side(db: sqlite3.Connection) -> None:
+    said = answer(filters=[{"dimension": "sube", "value": "Bursa"}])
+    got = ask("Bursa mağazasının cirosu?", Says(said), db, TODAY)
+    assert not isinstance(got, Refusal)
+    assert got.plan.metric == "ciro"

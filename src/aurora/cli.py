@@ -137,6 +137,17 @@ def _ask_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from aurora.web import create_app
+
+    app = create_app(OllamaModel(model=args.model), _demo_db(args.db), demo.TODAY)
+    print(f"Open http://localhost:{args.port} in your browser. Ctrl+C stops it.", file=sys.stderr)
+    uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="aurora")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -175,6 +186,12 @@ def main(argv: list[str] | None = None) -> int:
     ask_measure.add_argument("--pause", type=float, default=0.5, help="seconds to rest in between")
     ask_measure.add_argument("--out", type=Path, help="also write the report to this file")
     ask_measure.set_defaults(run=_ask_eval)
+
+    serve = commands.add_parser("serve", help="open the page where you can ask questions")
+    serve.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
+    serve.add_argument("--db", type=Path, default=DEMO_DB, help="where the demo database lives")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.set_defaults(run=_serve)
 
     args = parser.parse_args(argv)
     return int(args.run(args))

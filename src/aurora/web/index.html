@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurora Asistan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --counter: #F5B800;      /* the shop counter: price-tag yellow */
+    --counter-deep: #D99E00;
+    --ink: #17130A;
+    --paper: #FFFDF7;        /* thermal paper */
+    --faded: #6B6456;        /* print that has lost some heat */
+    --void: #B3261E;         /* the red of a voided slip */
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --print: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--counter); }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font: 400 17px/1.5 var(--display);
+    padding: clamp(20px, 5vw, 64px);
+  }
+  header { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; justify-content: space-between; }
+  header b { font-weight: 800; font-size: 20px; letter-spacing: -0.01em; }
+  header span { font-size: 15px; }
+
+  form { margin-top: clamp(28px, 7vh, 80px); max-width: 1100px; }
+  label { display: block; font-size: 17px; margin-bottom: 6px; }
+  .ask { display: flex; gap: 12px; align-items: flex-end; border-bottom: 4px solid var(--ink); padding-bottom: 10px; }
+  .ask:focus-within { border-bottom-color: var(--paper); }
+  input {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink);
+    font: 700 clamp(26px, 5.2vw, 64px)/1.1 var(--display); letter-spacing: -0.03em; padding: 0;
+  }
+  input::placeholder { color: var(--ink); opacity: .32; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .ask button {
+    flex: none; border: 0; border-radius: 999px; background: var(--ink); color: var(--counter);
+    font-weight: 700; font-size: 17px; padding: 12px 22px; margin-bottom: 4px;
+  }
+  .ask button:disabled { opacity: .45; cursor: progress; }
+  :focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+  input:focus-visible { outline: 0; }
+
+  .tries { margin: 18px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  .tries button { border: 0; background: none; padding: 2px 0; font-size: 16px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .tries button:hover { text-decoration-color: var(--paper); }
+
+  #roll { margin-top: clamp(28px, 6vh, 64px); display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px; }
+
+  /* A slip of thermal paper. Everything on it is print. */
+  .slip {
+    width: min(100%, 430px); background: var(--paper); color: var(--ink);
+    font: 400 14.5px/1.55 var(--print); font-variant-ligatures: none;
+    padding: 22px 22px 34px; position: relative;
+    box-shadow: 0 1px 0 var(--counter-deep), 0 18px 30px -18px rgba(60, 40, 0, .55);
+    /* the torn edge the cutter leaves */
+    --tooth: 12px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px),
+      97.5% 100%, 95% calc(100% - 8px), 92.5% 100%, 90% calc(100% - 8px), 87.5% 100%, 85% calc(100% - 8px),
+      82.5% 100%, 80% calc(100% - 8px), 77.5% 100%, 75% calc(100% - 8px), 72.5% 100%, 70% calc(100% - 8px),
+      67.5% 100%, 65% calc(100% - 8px), 62.5% 100%, 60% calc(100% - 8px), 57.5% 100%, 55% calc(100% - 8px),
+      52.5% 100%, 50% calc(100% - 8px), 47.5% 100%, 45% calc(100% - 8px), 42.5% 100%, 40% calc(100% - 8px),
+      37.5% 100%, 35% calc(100% - 8px), 32.5% 100%, 30% calc(100% - 8px), 27.5% 100%, 25% calc(100% - 8px),
+      22.5% 100%, 20% calc(100% - 8px), 17.5% 100%, 15% calc(100% - 8px), 12.5% 100%, 10% calc(100% - 8px),
+      7.5% 100%, 5% calc(100% - 8px), 2.5% 100%, 0 calc(100% - 8px));
+  }
+  .slip.printing { animation: print .55s steps(14, end); }
+  @keyframes print { from { max-height: 0; padding-bottom: 0; } to { max-height: 1400px; } }
+  .slip.old { opacity: .78; }
+
+  .slip h2 { font: 700 15px/1.4 var(--print); margin: 0; }
+  .asked { margin: 0 0 2px; color: var(--faded); }
+  .cut { border: 0; border-top: 1.5px dashed var(--ink); margin: 14px 0; opacity: .55; }
+  .measure { font: 800 25px/1.15 var(--display); letter-spacing: -0.02em; margin: 0 0 4px; }
+  .meaning { margin: 0 0 12px; color: var(--faded); font-size: 13.5px; }
+  dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; }
+  dt { color: var(--faded); } dd { margin: 0; text-align: right; font-weight: 500; }
+
+  .total { font: 800 clamp(30px, 8vw, 40px)/1.1 var(--display); letter-spacing: -0.03em; margin: 4px 0 0; overflow-wrap: anywhere; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  .slip li + li { margin-top: 10px; }
+  .line { display: flex; gap: 8px; align-items: baseline; }
+  .line .name { overflow-wrap: anywhere; }
+  .line .dots { flex: 1; min-width: 12px; border-bottom: 1.5px dotted var(--faded); transform: translateY(-4px); }
+  .line .amount { font-weight: 700; white-space: nowrap; }
+  .bar { height: 7px; margin-top: 4px; background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 4px); min-width: 3px; }
+
+  .foot { color: var(--faded); font-size: 13px; margin: 0; }
+  .how { margin-top: 10px; border: 0; background: none; padding: 0; font: 500 13px var(--print); text-decoration: underline; text-underline-offset: 3px; }
+  .how:focus-visible { outline-color: var(--ink); }
+  pre { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 12px/1.5 var(--print); color: var(--faded); }
+
+  .slip.void .measure { color: var(--void); }
+  .slip.void .reason { margin: 0; font-size: 15px; }
+  .slip.waiting .measure::after { content: ""; display: inline-block; width: .55em; height: .9em; margin-left: 6px; background: var(--ink); vertical-align: -0.08em; animation: blink 1s steps(2, jump-none) infinite; }
+  @keyframes blink { to { opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) { .slip.printing, .slip.waiting .measure::after { animation: none; } }
+  @media (max-width: 520px) { .ask { flex-direction: column; align-items: stretch; } .ask button { align-self: flex-start; } }
+</style>
+</head>
+<body>
+<header>
+  <b>Aurora Asistan</b>
+  <span>Aurora Dağıtım'ın kayıtları, 13 Aralık 2026 itibarıyla</span>
+</header>
+
+<main>
+  <form id="form" autocomplete="off">
+    <label for="q">Şirkete bir soru sor</label>
+    <div class="ask">
+      <input id="q" name="q" maxlength="300" placeholder="Bu ay hangi mağaza en çok ciro yaptı?" required>
+      <button id="go">Sor</button>
+    </div>
+    <ul class="tries" aria-label="Denenecek sorular">
+      <li><button type="button">Stoğu en az olan 5 ürün hangileri?</button></li>
+      <li><button type="button">Aylara göre mekan cirosu?</button></li>
+      <li><button type="button">Vadesi geçmiş alacağı en yüksek 5 müşteri?</button></li>
+      <li><button type="button">Bu yıl kaç düğün yapıldı?</button></li>
+    </ul>
+  </form>
+  <section id="roll" aria-live="polite" aria-label="Cevaplar"></section>
+</main>
+
+<script>
+const form = document.getElementById("form");
+const input = document.getElementById("q");
+const go = document.getElementById("go");
+const roll = document.getElementById("roll");
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function slipFor(question) {
+  const slip = el("article", "slip printing waiting");
+  slip.append(el("p", "asked", question), el("hr", "cut"), el("p", "measure", "Hesaplanıyor"));
+  return slip;
+}
+
+function fillAnswer(slip, question, data) {
+  slip.replaceChildren(el("p", "asked", question), el("hr", "cut"));
+  slip.append(el("p", "measure", data.measure), el("p", "meaning", data.meaning));
+
+  const facts = el("dl");
+  const fact = (label, value) => facts.append(el("dt", "", label), el("dd", "", value));
+  fact("Dönem", data.period);
+  data.filters.forEach((f) => fact(f.label, f.value));
+  slip.append(facts, el("hr", "cut"));
+
+  if (data.rows.length === 0) {
+    slip.append(el("p", "reason", "Bu koşullara uyan kayıt yok."));
+  } else if (data.columns.length === 1) {
+    slip.append(el("p", "total", data.rows[0].text));
+  } else {
+    const largest = Math.max(...data.rows.map((row) => Math.abs(Number(row.value) || 0)), 1);
+    const list = el("ol");
+    data.rows.forEach((row) => {
+      const item = el("li");
+      const line = el("div", "line");
+      line.append(el("span", "name", row.labels.join(", ")), el("span", "dots"), el("span", "amount", row.text));
+      const bar = el("div", "bar");
+      bar.style.width = Math.max(1, Math.round((Math.abs(Number(row.value) || 0) / largest) * 100)) + "%";
+      item.append(line, bar);
+      list.append(item);
+    });
+    slip.append(list);
+  }
+
+  slip.append(el("hr", "cut"));
+  const count = data.columns.length === 1 ? "" : data.rows.length + " satır, ";
+  slip.append(el("p", "foot", count + String(data.seconds).replace(".", ",") + " sn"));
+
+  const how = el("button", "how", "Nasıl hesaplandı?");
+  how.type = "button";
+  how.setAttribute("aria-expanded", "false");
+  const proof = el("pre", "", data.sql + "\n\n" + JSON.stringify(data.params));
+  proof.hidden = true;
+  how.addEventListener("click", () => {
+    proof.hidden = !proof.hidden;
+    how.setAttribute("aria-expanded", String(!proof.hidden));
+  });
+  slip.append(how, proof);
+}
+
+function fillVoid(slip, question, title, reason) {
+  slip.classList.add("void");
+  slip.replaceChildren(el("p", "asked", question), el("hr", "cut"), el("p", "measure", title), el("p", "reason", reason));
+}
+
+async function ask(question) {
+  go.disabled = true;
+  [...roll.children].forEach((old) => old.classList.add("old"));
+  const slip = slipFor(question);
+  roll.prepend(slip);
+  try {
+    const response = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+    if (!response.ok) throw new Error("Sunucu " + response.status + " döndü.");
+    const data = await response.json();
+    slip.classList.remove("waiting");
+    if (data.kind === "answer") fillAnswer(slip, question, data);
+    else if (data.kind === "refusal") fillVoid(slip, question, "Cevaplanamadı", data.reason);
+    else fillVoid(slip, question, "Bir sorun çıktı", data.message);
+  } catch (error) {
+    slip.classList.remove("waiting");
+    fillVoid(slip, question, "Bir sorun çıktı", "Sunucuya ulaşılamadı. Çalıştığından emin olup yeniden dene.");
+  } finally {
+    go.disabled = false;
+    input.select();
+  }
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const question = input.value.trim();
+  if (question) ask(question);
+});
+document.querySelectorAll(".tries button").forEach((button) => {
+  button.addEventListener("click", () => {
+    input.value = button.textContent;
+    ask(button.textContent);
+  });
+});
+input.focus();
+</script>
+</body>
+</html>

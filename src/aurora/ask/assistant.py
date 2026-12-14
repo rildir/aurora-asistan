@@ -9,7 +9,6 @@ from aurora.ask.mend import mend
 from aurora.ask.plan import PlanError
 from aurora.ask.planner import NoPlan, make_plan
 from aurora.ask.query import Answer, run_plan
-from aurora.ask.verify import answers_it, calculation_text
 from aurora.llm import TextModel
 
 
@@ -29,13 +28,9 @@ def ask(question: str, model: TextModel, db: sqlite3.Connection, today: date) ->
     if isinstance(plan, NoPlan):
         return Refusal(plan.reason)
     try:
-        answer = run_plan(db, mend(db, plan, question, known), today)
+        return run_plan(db, mend(db, plan, question, known), today)
     except PlanError as error:
         return Refusal(str(error))
-    if not answers_it(question, answer, model, today):
-        nearest = calculation_text(answer, today)
-        return Refusal(f"Bunu tam karşılayan bir hesabım yok. En yakını şuydu: {nearest}")
-    return answer
 
 
 def number(value: object, unit: str) -> str:

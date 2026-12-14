@@ -18,8 +18,6 @@ class Says:
     def answer_json(self, prompt: str, schema: dict[str, Any]) -> str:
         if isinstance(self.answer, Exception):
             raise self.answer
-        if "verdict" in schema["properties"]:
-            return '{"verdict": "evet"}'
         return self.answer
 
 

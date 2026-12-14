@@ -32,18 +32,11 @@ def answer(**fields: Any) -> str:
 
 
 class Says:
-    """Plans in the order given; says yes when asked whether an answer fits, unless told not to."""
-
-    def __init__(self, *answers: str, fits: str = '{"verdict": "evet"}') -> None:
+    def __init__(self, *answers: str) -> None:
         self.answers = list(answers)
-        self.fits = fits
         self.prompts: list[str] = []
-        self.checks: list[str] = []
 
     def answer_json(self, prompt: str, schema: dict[str, Any]) -> str:
-        if "verdict" in schema["properties"]:
-            self.checks.append(prompt)
-            return self.fits
         self.prompts.append(prompt)
         return self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
 
@@ -471,42 +464,3 @@ def test_what_the_records_do_not_hold_is_said_without_asking_the_model(
 )
 def test_words_that_only_look_like_those_are_left_alone(question: str) -> None:
     assert not_recorded(question) is None
-
-
-def test_an_answer_the_second_look_rejects_becomes_a_refusal_that_names_what_was_calculated(
-    db: sqlite3.Connection,
-) -> None:
-    model = Says(answer(), fits='{"verdict": "hayir"}')
-    got = ask("tutarsızlık olan ciro var mı", model, db, TODAY)
-    assert isinstance(got, Refusal)
-    assert "En yakını şuydu: Satış cirosu" in got.reason
-    assert "Tek bir toplam." in got.reason
-
-
-def test_the_second_look_is_told_the_question_and_what_was_calculated(
-    db: sqlite3.Connection,
-) -> None:
-    model = Says(answer(group_by=["sube"], period="bu_ay", sort="desc", limit=3))
-    ask("Bu ay en çok ciro yapan 3 mağaza?", model, db, TODAY)
-    (check,) = model.checks
-    assert "Soru: Bu ay en çok ciro yapan 3 mağaza?" in check
-    assert "Dönem: Aralık 2026 (1-13). Şube başına bir satır, büyükten küçüğe, ilk 3." in check
-
-
-@pytest.mark.parametrize("said", ["", "belki", '{"verdict": "olabilir"}', "{}"])
-def test_anything_but_a_clear_yes_is_a_no(db: sqlite3.Connection, said: str) -> None:
-    assert isinstance(ask("Toplam ciro?", Says(answer(), fits=said), db, TODAY), Refusal)
-
-
-def test_a_refused_plan_is_not_looked_at_twice(db: sqlite3.Connection) -> None:
-    model = Says(answer(metric="yok"))
-    ask("Rakiplerimiz kimler?", model, db, TODAY)
-    assert model.checks == []
-
-
-def test_the_second_look_examples_are_not_evaluation_questions() -> None:
-    from aurora.ask.verify import prompt_for as check_prompt
-
-    prompt = check_prompt("x", "y")
-    for path in QUESTIONS.parent.glob("questions*.json"):
-        assert not [q.text for q in load_questions(path) if q.text in prompt], path.name

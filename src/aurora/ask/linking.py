@@ -95,6 +95,35 @@ def in_question(question: str, value: str) -> bool:
     return bool(wanted) and (wanted in text or (len(first) >= 3 and first in text))
 
 
+# The words people use for the things a ranking can be about, by word stem.
+_NOUNS: tuple[tuple[str, str], ...] = (
+    ("dugun", "etkinlik"),
+    ("etkinlik", "etkinlik"),
+    ("organizasyon", "etkinlik"),
+    ("rezervasyon", "etkinlik"),
+    ("musteri", "musteri"),
+    ("urun", "urun"),
+    ("tedarikci", "tedarikci"),
+    ("kategori", "kategori"),
+    ("magaza", "sube"),
+    ("sube", "sube"),
+    ("mekan", "sube"),
+    ("sehir", "musteri_sehri"),
+    ("segment", "segment"),
+)
+
+
+def named_dimensions(question: str) -> list[str]:
+    """The dimensions whose everyday name appears in the question, in the order they appear."""
+    text = fold(question)
+    spots = []
+    for stem, dimension in _NOUNS:
+        match = re.search(rf"(?<![a-z]){stem}", text)
+        if match:
+            spots.append((match.start(), dimension))
+    return list(dict.fromkeys(dimension for _, dimension in sorted(spots)))
+
+
 _WRITE_STEMS = ("sil", "guncelle", "degistir", "duzelt", "kaydet", "ekle", "olustur", "kaldir")
 _REQUEST_ENDINGS = (
     "",

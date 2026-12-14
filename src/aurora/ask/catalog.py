@@ -213,3 +213,12 @@ METRICS = {
         ),
     )
 }
+
+# The same kind of measure on the other side of the business. A question about "Aurora Bahçe'nin
+# cirosu" means venue revenue even though it says "ciro", because Aurora Bahçe is a venue.
+SIBLINGS = {
+    "ciro": "mekan_cirosu",
+    "mekan_cirosu": "ciro",
+    "siparis_sayisi": "rezervasyon_sayisi",
+    "rezervasyon_sayisi": "siparis_sayisi",
+}

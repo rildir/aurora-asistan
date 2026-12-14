@@ -7,8 +7,8 @@ fix would itself be a guess, the plan is left alone and the query refuses it.
 
 import sqlite3
 
-from aurora.ask.catalog import DIMENSIONS, METRICS, Metric
-from aurora.ask.linking import Mention, in_question, period_in
+from aurora.ask.catalog import DIMENSIONS, METRICS, SIBLINGS, Metric
+from aurora.ask.linking import Mention, fold, in_question, named_dimensions, period_in
 from aurora.ask.plan import Filter, Period, Plan, PlanError
 from aurora.ask.query import resolve
 
@@ -29,7 +29,36 @@ def _home(db: sqlite3.Connection, metric: Metric, chosen: Filter) -> Filter:
     return fits[0] if len(fits) == 1 else chosen
 
 
+def _fits(db: sqlite3.Connection, metric: Metric, mention: Mention) -> bool:
+    if mention.dimension not in metric.dimensions:
+        return False
+    try:
+        resolve(db, metric, mention.dimension, mention.value)
+    except PlanError:
+        return False
+    return True
+
+
+def _right_side(db: sqlite3.Connection, plan: Plan, known: list[Mention]) -> Plan:
+    """Switch to the sibling measure when a value the question names only exists over there."""
+    sibling = METRICS.get(SIBLINGS.get(plan.metric, ""))
+    if sibling is None:
+        return plan
+    metric = METRICS[plan.metric]
+    # "kurumsal" is both a customer segment and a kind of event: one word, two readings. A word
+    # is only out of place here if none of its readings fits this measure.
+    words = {fold(mention.value) for mention in known}
+    readings = {word: [m for m in known if fold(m.value) == word] for word in words}
+    lost = [word for word in words if not any(_fits(db, metric, m) for m in readings[word])]
+    if lost and all(any(_fits(db, sibling, m) for m in readings[word]) for word in lost):
+        return plan.model_copy(update={"metric": sibling.name})
+    return plan
+
+
 def mend(db: sqlite3.Connection, plan: Plan, question: str, known: list[Mention]) -> Plan:
+    if plan.metric not in METRICS:
+        return plan
+    plan = _right_side(db, plan, known)
     metric = METRICS.get(plan.metric)
     if metric is None:
         return plan
@@ -48,6 +77,19 @@ def mend(db: sqlite3.Connection, plan: Plan, question: str, known: list[Mention]
     pinned = {f.dimension for f in filters}
     group_by = tuple(name for name in plan.group_by if name not in pinned)
 
+    # "The 5 lowest" with nothing to rank is not a question about a total. Rank what the question
+    # names, and if it names nothing, say so instead of answering with the total.
+    sort = plan.sort
+    if plan.limit is not None and not group_by:
+        named = [
+            d for d in named_dimensions(question) if d in metric.dimensions and d not in pinned
+        ]
+        if not named:
+            raise PlanError("Neyi sıralamam gerektiğini anlayamadım. Ürün mü, müşteri mi, şube mi?")
+        group_by = (named[0],)
+    elif not group_by:
+        sort = None  # one number has no order
+
     stated = period_in(question)
     if metric.date is None:
         period = Period()  # a snapshot of now has no period
@@ -59,5 +101,5 @@ def mend(db: sqlite3.Connection, plan: Plan, question: str, known: list[Mention]
         period = plan.period
 
     return plan.model_copy(
-        update={"filters": tuple(filters), "group_by": group_by, "period": period}
+        update={"filters": tuple(filters), "group_by": group_by, "period": period, "sort": sort}
     )

@@ -16,6 +16,7 @@ class Dimension:
     name: str
     label: str
     sql: str  # {date} is replaced with the metric's own date column
+    values: str | None = None  # a query listing every stored value; None for dates
 
 
 @dataclass(frozen=True)
@@ -35,14 +36,22 @@ DIMENSIONS = {
     d.name: d
     for d in (
         Dimension("ay", "Ay", "substr({date}, 1, 7)"),
-        Dimension("sube", "Şube", "b.name"),
-        Dimension("urun", "Ürün", "p.name"),
-        Dimension("kategori", "Ürün kategorisi", "p.category"),
-        Dimension("musteri", "Müşteri", "c.name"),
-        Dimension("segment", "Müşteri segmenti", "c.segment"),
-        Dimension("musteri_sehri", "Müşterinin şehri", "c.city"),
-        Dimension("tedarikci", "Tedarikçi", "s.name"),
-        Dimension("etkinlik_turu", "Etkinlik türü", "v.kind"),
+        Dimension("sube", "Şube", "b.name", "SELECT name FROM branches"),
+        Dimension("urun", "Ürün", "p.name", "SELECT name FROM products"),
+        Dimension(
+            "kategori", "Ürün kategorisi", "p.category", "SELECT DISTINCT category FROM products"
+        ),
+        Dimension("musteri", "Müşteri", "c.name", "SELECT name FROM customers"),
+        Dimension(
+            "segment", "Müşteri segmenti", "c.segment", "SELECT DISTINCT segment FROM customers"
+        ),
+        Dimension(
+            "musteri_sehri", "Müşterinin şehri", "c.city", "SELECT DISTINCT city FROM customers"
+        ),
+        Dimension("tedarikci", "Tedarikçi", "s.name", "SELECT name FROM suppliers"),
+        Dimension(
+            "etkinlik_turu", "Etkinlik türü", "v.kind", "SELECT DISTINCT kind FROM venue_bookings"
+        ),
     )
 }
 
@@ -74,7 +83,8 @@ METRICS = {
         Metric(
             "ciro",
             "Satış cirosu",
-            "Tamamlanan satış siparişlerinin tutarı. Mağaza satışları; mekanlar dahil değil.",
+            "Tamamlanan satış siparişlerinin tutarı. Mağaza satışları, mekanlar dahil değil."
+            " Şöyle de sorulur: satış tutarı, hasılat, müşterinin yaptığı alışveriş.",
             "kurus",
             "sum(l.quantity * l.unit_price_kurus)",
             _SALES,
@@ -118,7 +128,8 @@ METRICS = {
         Metric(
             "alis_tutari",
             "Satın alma tutarı",
-            "Tedarikçilerden yapılan alımların tutarı.",
+            "Tedarikçilerden yapılan alımların tutarı."
+            " Şöyle de sorulur: satın alma, alım, tedarikçiye yapılan harcama.",
             "kurus",
             "sum(l.quantity * l.unit_price_kurus)",
             _PURCHASES,
@@ -138,7 +149,8 @@ METRICS = {
         Metric(
             "mekan_cirosu",
             "Mekan cirosu",
-            "Düğün ve etkinlik mekanlarının rezervasyon geliri.",
+            "Düğün ve etkinlik mekanlarının rezervasyon geliri."
+            " Şöyle de sorulur: etkinlik geliri, mekanların cirosu, düğün geliri.",
             "kurus",
             "sum(v.revenue_kurus)",
             _VENUES,
@@ -148,7 +160,7 @@ METRICS = {
         Metric(
             "rezervasyon_sayisi",
             "Rezervasyon sayısı",
-            "Mekanlarda yapılan etkinlik sayısı.",
+            "Mekanlarda yapılan etkinlik sayısı. Şöyle de sorulur: kaç düğün, kaç etkinlik.",
             "adet",
             "count(*)",
             _VENUES,
@@ -168,7 +180,8 @@ METRICS = {
         Metric(
             "acik_alacak",
             "Açık alacak",
-            "Henüz tahsil edilmemiş faturaların tutarı. Dönem fatura tarihine göredir.",
+            "Henüz tahsil edilmemiş faturaların tutarı. Dönem fatura tarihine göredir."
+            " Şöyle de sorulur: müşterinin bize borcu, tahsil edilmemiş tutar.",
             "kurus",
             "sum(i.amount_kurus)",
             _INVOICES,
@@ -190,7 +203,7 @@ METRICS = {
         Metric(
             "stok",
             "Eldeki stok",
-            "Depoda şu an bulunan miktar. Dönem verilmez.",
+            "Depoda şu an bulunan miktar. Dönem verilmez. Şöyle de sorulur: stokta kalan, eldeki.",
             "adet",
             "sum(m.quantity)",
             "stock_movements m JOIN products p ON p.id = m.product_id",

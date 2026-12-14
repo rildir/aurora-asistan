@@ -7,10 +7,10 @@ from pathlib import Path
 from typing import Any
 
 from aurora.ask.catalog import DIMENSIONS, METRICS, Metric
+from aurora.ask.linking import fold
 from aurora.ask.plan import Plan, PlanError
 
 MAX_ROWS = 200
-_FOLD = str.maketrans("ıİşŞğĞüÜöÖçÇâÂîÎûÛ", "iissgguuooccaaiiuu")
 
 
 @dataclass(frozen=True)
@@ -29,11 +29,6 @@ def open_read_only(path: Path) -> sqlite3.Connection:
     return sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
 
 
-def fold(text: str) -> str:
-    """Lower-case, with Turkish letters flattened, so 'Bursa mağaza' finds 'Bursa Mağaza'."""
-    return text.translate(_FOLD).casefold().strip()
-
-
 def _column(metric: Metric, dimension: str) -> str:
     return DIMENSIONS[dimension].sql.format(date=metric.date)
 
@@ -44,7 +39,8 @@ def resolve(db: sqlite3.Connection, metric: Metric, dimension: str, asked: str) 
     values = [row[0] for row in db.execute(f"SELECT DISTINCT {column} FROM {metric.source}")]
     wanted = fold(asked)
     exact = [value for value in values if fold(value) == wanted]
-    matches = exact or [value for value in values if wanted in fold(value)]
+    # "ayçiçek" finds "Ayçiçek yağı 18 L"; "kurumsal etkinlik" finds "kurumsal"
+    matches = exact or [v for v in values if wanted in fold(v) or fold(v) in wanted]
     label = DIMENSIONS[dimension].label
     if len(matches) == 1:
         return str(matches[0])

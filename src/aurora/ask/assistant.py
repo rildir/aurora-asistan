@@ -1,0 +1,54 @@
+"""Ask a question, get an answer with its proof, or a plain reason why not."""
+
+import sqlite3
+from dataclasses import dataclass
+from datetime import date
+
+from aurora.ask.plan import PlanError
+from aurora.ask.planner import NoPlan, make_plan
+from aurora.ask.query import Answer, run_plan
+from aurora.llm import TextModel
+
+
+@dataclass(frozen=True)
+class Refusal:
+    reason: str
+
+
+def ask(question: str, model: TextModel, db: sqlite3.Connection, today: date) -> Answer | Refusal:
+    plan = make_plan(question, model, today)
+    if isinstance(plan, NoPlan):
+        return Refusal(plan.reason)
+    try:
+        return run_plan(db, plan, today)
+    except PlanError as error:
+        return Refusal(str(error))
+
+
+def _number(value: object, unit: str) -> str:
+    if value is None:
+        return "-"
+    if unit == "kurus":
+        whole, cents = f"{int(round(float(str(value)))) / 100:,.2f}".split(".")
+        return f"{whole.replace(',', '.')},{cents} TL"
+    return f"{value:,}".replace(",", ".") if isinstance(value, int) else str(value)
+
+
+def as_text(answer: Answer) -> str:
+    """A plain table for the terminal, followed by what was run."""
+    rows = [
+        (*(str(cell) for cell in row[:-1]), _number(row[-1], answer.unit)) for row in answer.rows
+    ]
+    table = [answer.columns, *rows]
+    widths = [max(len(line[index]) for line in table) for index in range(len(answer.columns))]
+    lines = [
+        "  ".join(cell.ljust(width) for cell, width in zip(line, widths, strict=True))
+        for line in table
+    ]
+    lines.insert(1, "  ".join("-" * width for width in widths))
+    if not rows:
+        lines.append("(kayıt yok)")
+    return (
+        "\n".join(line.rstrip() for line in lines)
+        + f"\n\nSorgu: {answer.sql}\nDeğerler: {answer.params}"
+    )

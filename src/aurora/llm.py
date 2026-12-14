@@ -24,6 +24,12 @@ class VisionModel(Protocol):
         ...
 
 
+class TextModel(Protocol):
+    def answer_json(self, prompt: str, schema: dict[str, Any]) -> str:
+        """Ask in words and get back text that should be JSON in the given shape."""
+        ...
+
+
 class OllamaModel:
     def __init__(
         self,
@@ -37,19 +43,20 @@ class OllamaModel:
         self._client = client or httpx.Client(timeout=180)
 
     def read_json(self, prompt: str, image: bytes, schema: dict[str, Any]) -> str:
+        encoded = base64.b64encode(image).decode("ascii")
+        return self._chat({"role": "user", "content": prompt, "images": [encoded]}, schema)
+
+    def answer_json(self, prompt: str, schema: dict[str, Any]) -> str:
+        return self._chat({"role": "user", "content": prompt}, schema)
+
+    def _chat(self, message: dict[str, Any], schema: dict[str, Any]) -> str:
         payload = {
             "model": self.model,
             "stream": False,
             "format": schema,
-            # Reading is not creative work: the same image should give the same answer.
+            # Reading is not creative work: the same input should give the same answer.
             "options": {"temperature": 0},
-            "messages": [
-                {
-                    "role": "user",
-                    "content": prompt,
-                    "images": [base64.b64encode(image).decode("ascii")],
-                }
-            ],
+            "messages": [message],
         }
         try:
             response = self._client.post(f"{self.host}/api/chat", json=payload)

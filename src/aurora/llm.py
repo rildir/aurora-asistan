@@ -10,7 +10,9 @@ from typing import Any, Protocol
 
 import httpx
 
-DEFAULT_HOST = "http://localhost:11434"
+# Not "localhost": on Windows that is tried over IPv6 first, and each new connection waits about
+# two seconds for it to fail before falling back.
+DEFAULT_HOST = "http://127.0.0.1:11434"
 DEFAULT_MODEL = "gemma3:4b"
 
 

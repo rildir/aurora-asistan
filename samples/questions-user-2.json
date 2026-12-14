@@ -1,0 +1,18 @@
+[
+  {
+    "q": "tutarsızlık olan ciro var mı",
+    "refuse": true
+  },
+  {
+    "q": "bu siparişlerin her biri farklı müşterilerden miydi?",
+    "refuse": true
+  },
+  {
+    "q": "bu ay kaç tane müşteri bizimle çalıştı",
+    "refuse": true
+  },
+  {
+    "q": "faturası kesilmemiş etkinliğimiz var mı",
+    "refuse": true
+  }
+]

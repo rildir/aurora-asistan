@@ -88,7 +88,9 @@ def test_an_answer_prints_as_a_table_with_money_and_the_query(db: sqlite3.Connec
     assert "Sorgu: SELECT b.name" in text
 
 
-def test_every_reference_plan_runs_and_four_questions_must_be_refused(db: sqlite3.Connection) -> None:
+def test_every_reference_plan_runs_and_four_questions_must_be_refused(
+    db: sqlite3.Connection,
+) -> None:
     questions = load_questions(QUESTIONS)
     assert len(questions) == 51
     assert sum(q.plan is None for q in questions) == 4

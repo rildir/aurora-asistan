@@ -46,6 +46,20 @@ aurora read samples/invoices/kzr-2026-0001.png
 It prints the invoice as JSON and lists the fields that need a second look. The first call is slow
 because Ollama loads the model.
 
+## Measuring it
+
+`samples/eval` has 50 made-up invoices with the right answer next to each one. 30 are clean and 20
+look like phone photos, a bit rotated and blurry. This reads all of them and writes a report:
+
+```
+aurora eval samples/eval --out docs/eval/gemma3-4b.md
+```
+
+The report says how often each field is read right. It also says how many wrong invoices were
+stopped by the checks and how many slipped through, which is the number I care about most.
+
+Results will be linked here after the first full run.
+
 To run the tests, which need no model:
 
 ```
@@ -57,7 +71,8 @@ pytest
 - [x] Invoice schema and checks
 - [x] Reader, from an image to the schema, through Ollama
 - [ ] PDF input
-- [ ] A test set of 50 invoices, with the accuracy for each field written here
+- [x] A test set of 50 invoices and a command that measures the reader on it
+- [ ] First full results, written here
 - [ ] Ledger with suppliers, purchase orders and journal entries
 - [ ] Approval screen
 - [ ] Questions in Turkish about the documents and the data, read-only

@@ -73,3 +73,8 @@ def test_a_paper_invoice_number_is_a_warning_not_an_error() -> None:
 
 def test_spaces_inside_numbers_are_dropped_before_checking() -> None:
     assert check_invoice(sample(satici_vkn="481 203 9577", fatura_no="KZR 2026 000004871")) == []
+
+
+@pytest.mark.parametrize("printed", ["09.12.2026", "09/12/2026", "9-12-2026", "2026-12-09"])
+def test_the_usual_ways_a_date_is_printed_are_all_read(printed: str) -> None:
+    assert sample(fatura_tarihi=printed).fatura_tarihi.isoformat() == "2026-12-09"

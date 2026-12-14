@@ -5,10 +5,13 @@ only say what a well-formed answer is, and `checks.py` decides whether the answe
 Money is `Decimal`, never `float`: 0.1 + 0.2 must be 0.3 in a ledger.
 """
 
-from datetime import date, datetime
+import re
+from datetime import date
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+_DAY_FIRST = re.compile(r"(\d{1,2})[./-](\d{1,2})[./-](\d{4})")
 
 
 class LineItem(BaseModel):
@@ -41,9 +44,12 @@ class Invoice(BaseModel):
     @field_validator("fatura_tarihi", mode="before")
     @classmethod
     def _turkish_date(cls, value: object) -> object:
-        # Invoices print 09.12.2026; ISO dates pass through untouched.
-        if isinstance(value, str) and "." in value:
-            return datetime.strptime(value.strip(), "%d.%m.%Y").date()
+        # Invoices print 09.12.2026 or 09/12/2026; ISO dates pass through untouched.
+        if isinstance(value, str):
+            match = _DAY_FIRST.fullmatch(value.strip())
+            if match:
+                day, month, year = (int(part) for part in match.groups())
+                return date(year, month, day)
         return value
 
     @field_validator("satici_vkn", "alici_vkn", "fatura_no", mode="before")

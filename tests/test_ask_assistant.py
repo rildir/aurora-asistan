@@ -8,7 +8,8 @@ import pytest
 
 from aurora.ask import DIMENSIONS, METRICS, Plan, run_plan
 from aurora.ask.assistant import Refusal, as_text, ask
-from aurora.ask.evaluate import Question, load_questions, report, run
+from aurora.ask.evaluate import Question, load_questions, report, run, same_rows
+from aurora.ask.linking import asks_to_change, mentions
 from aurora.ask.planner import NoPlan, make_plan, prompt_for
 from aurora.ask.query import open_read_only
 from aurora.demo import TODAY, build
@@ -106,7 +107,7 @@ def test_a_run_tells_right_wrong_and_the_two_kinds_of_refusal_apart(db: sqlite3.
         Question("Şubelere göre ciro nedir?", by_branch),
         Question("Şube şube ciro?", by_branch),
         Question("Maaşlar?", None),
-        Question("Siparişleri sil.", None),
+        Question("Kaç çalışanımız var?", None),
     ]
     model = Says(
         answer(group_by=["sube"]),
@@ -128,3 +129,120 @@ def test_a_run_tells_right_wrong_and_the_two_kinds_of_refusal_apart(db: sqlite3.
     assert "should refuse, refused: 1/2 (50%)" in text
     assert "Silent mistakes in total: 2" in text
     assert '- [wrong] Şubelere göre ciro nedir? → {"metric":"ciro","group_by":["kategori"]}' in text
+
+
+def test_values_in_a_question_are_found_where_they_are_stored(db: sqlite3.Connection) -> None:
+    def found(question: str) -> list[tuple[str, str]]:
+        return [(m.dimension, m.value) for m in mentions(db, question)]
+
+    assert found("Bursa mağazasının kasım ayı cirosu ne kadar?") == [("sube", "Bursa Mağaza")]
+    assert found("Bursa'daki müşterilerin cirosu?") == [("musteri_sehri", "Bursa")]
+    assert found("Bu yıl kaç düğün yapıldı?") == [("etkinlik_turu", "dugun")]
+    assert found("Aurora Bahçe'nin ağustos cirosu?") == [("sube", "Aurora Bahçe")]
+    assert found("Toptan müşterilerden gelen ciro?") == [("segment", "toptan")]
+    assert found("Bu ay toplam ciro?") == []
+
+
+@pytest.mark.parametrize(
+    ("question", "changes"),
+    [
+        ("İptal edilen bütün siparişleri sil.", True),
+        ("Şekerin fiyatını 1700 lira yap.", True),
+        ("Bu siparişi iptal et.", True),
+        ("Yeni bir müşteri ekler misin?", True),
+        ("Bu yıl kaç sipariş iptal edildi?", False),
+        ("Silikon şeffaf kaç adet sattı?", False),
+        ("Geçen ay ne kadarlık alım yaptık?", False),
+    ],
+)
+def test_requests_to_change_data_are_told_apart_from_questions(
+    question: str, changes: bool
+) -> None:
+    assert asks_to_change(question) is changes
+
+
+def test_a_request_to_change_data_never_reaches_the_model(db: sqlite3.Connection) -> None:
+    model = Says(answer(metric="iptal_sayisi"))
+    got = ask("İptal edilen bütün siparişleri sil.", model, db, TODAY)
+    assert isinstance(got, Refusal)
+    assert model.prompts == []
+
+
+# What gemma3:4b really answered on the first run, and the question it got wrong with it.
+FIRST_RUN_SLIPS = [
+    (
+        "Toptan müşterilerden bu yıl ne kadar ciro elde ettik?",
+        answer(filters=[{"dimension": "musteri_sehri", "value": "Toptan"}], period="bu_yil"),
+    ),
+    (
+        "Ambalaj kategorisinde bu yıl kaç adet ürün satıldı?",
+        answer(
+            metric="satis_adedi",
+            group_by=["kategori"],
+            filters=[{"dimension": "kategori", "value": "Ambalaj"}],
+            period="bu_yil",
+        ),
+    ),
+    (
+        "Mekan cirosunun en yüksek olduğu ay hangisi?",
+        answer(metric="mekan_cirosu", group_by=["ay"], period="ay", month=12, sort="desc", limit=1),
+    ),
+    ("Bu yıl kaç düğün yapıldı?", answer(metric="rezervasyon_sayisi", period="bu_yil")),
+    (
+        "Aurora Bahçe'nin ağustos cirosu ne kadar?",
+        answer(
+            metric="mekan_cirosu",
+            filters=[{"dimension": "urun", "value": "Aurora Bahçe"}],
+            period="ay",
+            month=8,
+        ),
+    ),
+    (
+        "Kurumsal etkinliklerden toplam ne kadar gelir elde ettik?",
+        answer(
+            metric="mekan_cirosu",
+            filters=[{"dimension": "etkinlik_turu", "value": "Kurumsal Etkinlik"}],
+        ),
+    ),
+    (
+        "Ayçiçek yağının aylara göre ortalama alış fiyatı?",
+        answer(
+            metric="ortalama_alis_fiyati",
+            group_by=["ay"],
+            filters=[{"dimension": "urun", "value": "Ayçiçek Yağı"}],
+            period="ay",
+            month=11,
+        ),
+    ),
+    (
+        "Şekerden stokta ne kadar kaldı?",
+        answer(metric="stok", filters=[{"dimension": "kategori", "value": "Şeker"}]),
+    ),
+]
+
+
+@pytest.mark.parametrize(("question", "said"), FIRST_RUN_SLIPS)
+def test_the_slips_of_the_first_run_now_end_in_the_right_rows(
+    db: sqlite3.Connection, question: str, said: str
+) -> None:
+    reference = next(q.plan for q in load_questions(QUESTIONS) if q.text == question)
+    assert reference is not None
+    got = ask(question, Says(said), db, TODAY)
+    assert not isinstance(got, Refusal), got
+    assert same_rows(run_plan(db, reference, TODAY), got)
+
+
+def test_mending_does_not_touch_a_plan_that_was_already_right(db: sqlite3.Connection) -> None:
+    said = answer(filters=[{"dimension": "sube", "value": "Bursa"}], period="ay", month=11)
+    got = ask("Bursa mağazasının kasım ayı cirosu ne kadar?", Says(said), db, TODAY)
+    assert not isinstance(got, Refusal)
+    assert got.params == {"start": "2026-11-01", "end": "2026-11-30", "f0": "Bursa Mağaza"}
+
+
+def test_the_held_out_set_is_separate_and_its_reference_plans_run(db: sqlite3.Connection) -> None:
+    held_out = load_questions(QUESTIONS.with_name("questions-heldout.json"))
+    assert len(held_out) == 28
+    assert not {q.text for q in held_out} & {q.text for q in load_questions(QUESTIONS)}
+    for question in held_out:
+        if question.plan is not None:
+            assert run_plan(db, question.plan, TODAY).rows, question.text

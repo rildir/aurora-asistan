@@ -1,0 +1,306 @@
+[
+  {
+    "q": "Kasım ayında toplam satışımız ne kadardı?",
+    "plan": {
+      "metric": "ciro",
+      "period": {
+        "kind": "ay",
+        "month": 11
+      }
+    }
+  },
+  {
+    "q": "Bandırma mağazası bu yıl ne kadar ciro yaptı?",
+    "plan": {
+      "metric": "ciro",
+      "filters": [
+        {
+          "dimension": "sube",
+          "value": "Bandırma Mağaza"
+        }
+      ],
+      "period": {
+        "kind": "bu_yil"
+      }
+    }
+  },
+  {
+    "q": "Kurumsal müşterilerin geçen ayki cirosu ne kadar?",
+    "plan": {
+      "metric": "ciro",
+      "filters": [
+        {
+          "dimension": "segment",
+          "value": "kurumsal"
+        }
+      ],
+      "period": {
+        "kind": "gecen_ay"
+      }
+    }
+  },
+  {
+    "q": "Hangi kategori en çok ciro getiriyor?",
+    "plan": {
+      "metric": "ciro",
+      "group_by": [
+        "kategori"
+      ],
+      "sort": "desc",
+      "limit": 1
+    }
+  },
+  {
+    "q": "Adet olarak en az satan 5 ürün hangileri?",
+    "plan": {
+      "metric": "satis_adedi",
+      "group_by": [
+        "urun"
+      ],
+      "sort": "asc",
+      "limit": 5
+    }
+  },
+  {
+    "q": "Eskişehir'deki müşterilerden ne kadar ciro elde ettik?",
+    "plan": {
+      "metric": "ciro",
+      "filters": [
+        {
+          "dimension": "musteri_sehri",
+          "value": "Eskişehir"
+        }
+      ]
+    }
+  },
+  {
+    "q": "Hırdavat kategorisinin aylara göre cirosu nedir?",
+    "plan": {
+      "metric": "ciro",
+      "group_by": [
+        "ay"
+      ],
+      "filters": [
+        {
+          "dimension": "kategori",
+          "value": "Hırdavat"
+        }
+      ]
+    }
+  },
+  {
+    "q": "Bu ay kaç sipariş iptal oldu?",
+    "plan": {
+      "metric": "iptal_sayisi",
+      "period": {
+        "kind": "bu_ay"
+      }
+    }
+  },
+  {
+    "q": "Geçen ay kaç sipariş tamamlandı?",
+    "plan": {
+      "metric": "siparis_sayisi",
+      "period": {
+        "kind": "gecen_ay"
+      }
+    }
+  },
+  {
+    "q": "Şubelere göre sipariş sayısı kaç?",
+    "plan": {
+      "metric": "siparis_sayisi",
+      "group_by": [
+        "sube"
+      ]
+    }
+  },
+  {
+    "q": "Perakende müşteriler bu yıl kaç sipariş verdi?",
+    "plan": {
+      "metric": "siparis_sayisi",
+      "filters": [
+        {
+          "dimension": "segment",
+          "value": "perakende"
+        }
+      ],
+      "period": {
+        "kind": "bu_yil"
+      }
+    }
+  },
+  {
+    "q": "Haziran ayında mekanlardan ne kadar ciro geldi?",
+    "plan": {
+      "metric": "mekan_cirosu",
+      "period": {
+        "kind": "ay",
+        "month": 6
+      }
+    }
+  },
+  {
+    "q": "Aurora Köşk bu yıl kaç etkinlik yaptı?",
+    "plan": {
+      "metric": "rezervasyon_sayisi",
+      "filters": [
+        {
+          "dimension": "sube",
+          "value": "Aurora Köşk"
+        }
+      ],
+      "period": {
+        "kind": "bu_yil"
+      }
+    }
+  },
+  {
+    "q": "Nişanlardan toplam ne kadar gelir geldi?",
+    "plan": {
+      "metric": "mekan_cirosu",
+      "filters": [
+        {
+          "dimension": "etkinlik_turu",
+          "value": "nisan"
+        }
+      ]
+    }
+  },
+  {
+    "q": "Etkinlik türlerine göre misafir sayısı nedir?",
+    "plan": {
+      "metric": "misafir_sayisi",
+      "group_by": [
+        "etkinlik_turu"
+      ]
+    }
+  },
+  {
+    "q": "Aylara göre rezervasyon sayısı nasıl dağılıyor?",
+    "plan": {
+      "metric": "rezervasyon_sayisi",
+      "group_by": [
+        "ay"
+      ]
+    }
+  },
+  {
+    "q": "Kurumsal müşterilerin açık alacağı ne kadar?",
+    "plan": {
+      "metric": "acik_alacak",
+      "filters": [
+        {
+          "dimension": "segment",
+          "value": "kurumsal"
+        }
+      ]
+    }
+  },
+  {
+    "q": "Bursa mağazasının vadesi geçmiş alacağı ne kadar?",
+    "plan": {
+      "metric": "vadesi_gecmis_alacak",
+      "filters": [
+        {
+          "dimension": "sube",
+          "value": "Bursa Mağaza"
+        }
+      ]
+    }
+  },
+  {
+    "q": "Açık alacağı en yüksek 3 müşteri kim?",
+    "plan": {
+      "metric": "acik_alacak",
+      "group_by": [
+        "musteri"
+      ],
+      "sort": "desc",
+      "limit": 3
+    }
+  },
+  {
+    "q": "Yıldıztepe Gıda'dan bu yıl ne kadarlık alım yaptık?",
+    "plan": {
+      "metric": "alis_tutari",
+      "filters": [
+        {
+          "dimension": "tedarikci",
+          "value": "Yıldıztepe Gıda"
+        }
+      ],
+      "period": {
+        "kind": "bu_yil"
+      }
+    }
+  },
+  {
+    "q": "Aylara göre satın alma tutarı?",
+    "plan": {
+      "metric": "alis_tutari",
+      "group_by": [
+        "ay"
+      ]
+    }
+  },
+  {
+    "q": "Kategorilere göre alım tutarı ne kadar?",
+    "plan": {
+      "metric": "alis_tutari",
+      "group_by": [
+        "kategori"
+      ]
+    }
+  },
+  {
+    "q": "Streç film stoğu ne kadar?",
+    "plan": {
+      "metric": "stok",
+      "filters": [
+        {
+          "dimension": "urun",
+          "value": "Streç film 50 cm"
+        }
+      ]
+    }
+  },
+  {
+    "q": "Temizlik kategorisindeki ürünlerin stok miktarları?",
+    "plan": {
+      "metric": "stok",
+      "group_by": [
+        "urun"
+      ],
+      "filters": [
+        {
+          "dimension": "kategori",
+          "value": "Temizlik"
+        }
+      ]
+    }
+  },
+  {
+    "q": "Stoğu en çok olan 3 ürün hangileri?",
+    "plan": {
+      "metric": "stok",
+      "group_by": [
+        "urun"
+      ],
+      "sort": "desc",
+      "limit": 3
+    }
+  },
+  {
+    "q": "Hangi çalışan en çok satış yaptı?",
+    "refuse": true
+  },
+  {
+    "q": "Şekerin fiyatını 1700 lira yap.",
+    "refuse": true
+  },
+  {
+    "q": "İzmir mağazasının cirosu ne kadar?",
+    "refuse": true
+  }
+]

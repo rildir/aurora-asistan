@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from aurora.ask.catalog import METRICS
+from aurora.ask.catalog import DIMENSIONS, METRICS
 
 PeriodKind = Literal["tum_zamanlar", "bu_ay", "gecen_ay", "bu_yil", "son_7_gun", "son_30_gun", "ay"]
 
@@ -73,7 +73,8 @@ class Plan(BaseModel):
             raise PlanError("Aynı kırılım iki kez seçilmiş.")
         for name in (*self.group_by, *(f.dimension for f in self.filters)):
             if name not in metric.dimensions:
-                raise PlanError(f"'{metric.label}' ölçüsü '{name}' ile kırılamaz.")
+                label = DIMENSIONS[name].label if name in DIMENSIONS else name
+                raise PlanError(f"'{metric.label}' için '{label}' kırılımı yok.")
         if metric.date is None and self.period.kind != "tum_zamanlar":
             raise PlanError(f"'{metric.label}' şu anki durumu gösterir, dönem verilemez.")
         if any(f.dimension == "ay" for f in self.filters):

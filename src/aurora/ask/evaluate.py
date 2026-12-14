@@ -28,6 +28,8 @@ Outcome = Literal["right", "wrong", "refused", "rightly_refused", "answered_unan
 class Question:
     text: str
     plan: Plan | None  # None: the right thing to do is refuse
+    # other plans that also answer it, where the wording allows more than one reading
+    also: tuple[Plan, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -41,7 +43,11 @@ class Result:
 def load_questions(path: Path) -> list[Question]:
     items = json.loads(path.read_text(encoding="utf-8"))
     return [
-        Question(item["q"], None if item.get("refuse") else Plan.model_validate(item["plan"]))
+        Question(
+            item["q"],
+            None if item.get("refuse") else Plan.model_validate(item["plan"]),
+            tuple(Plan.model_validate(other) for other in item.get("or", ())),
+        )
         for item in items
     ]
 
@@ -76,7 +82,8 @@ def run(
         elif isinstance(got, Refusal):
             outcome, note = "refused", got.reason
         else:
-            right = same_rows(run_plan(db, question.plan, today), got)
+            accepted = (question.plan, *question.also)
+            right = any(same_rows(run_plan(db, plan, today), got) for plan in accepted)
             outcome = "right" if right else "wrong"
             note = "" if right else got.plan.model_dump_json(exclude_defaults=True)
         yield Result(question.text, outcome, seconds, note)

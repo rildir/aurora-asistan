@@ -7,7 +7,7 @@ fix would itself be a guess, the plan is left alone and the query refuses it.
 
 import sqlite3
 
-from aurora.ask.catalog import METRICS, Metric
+from aurora.ask.catalog import DIMENSIONS, METRICS, Metric
 from aurora.ask.linking import Mention, in_question, period_in
 from aurora.ask.plan import Filter, Period, Plan, PlanError
 from aurora.ask.query import resolve
@@ -17,7 +17,7 @@ def _home(db: sqlite3.Connection, metric: Metric, chosen: Filter) -> Filter:
     """The filter as the model wrote it if that works, else under the one dimension that fits."""
     fits: list[Filter] = []
     for dimension in metric.dimensions:
-        if dimension == "ay":
+        if DIMENSIONS[dimension].values is None:
             continue
         try:
             found = Filter(dimension=dimension, value=resolve(db, metric, dimension, chosen.value))

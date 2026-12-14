@@ -52,6 +52,8 @@ DIMENSIONS = {
         Dimension(
             "etkinlik_turu", "Etkinlik türü", "v.kind", "SELECT DISTINCT kind FROM venue_bookings"
         ),
+        # one row per booking, for "which wedding earned the least"
+        Dimension("etkinlik", "Etkinlik", "v.event_date || ', ' || b.name || ', ' || v.kind"),
     )
 }
 
@@ -69,7 +71,7 @@ _PURCHASES = (
 )
 _PURCHASE_DIMS = ("ay", "urun", "kategori", "tedarikci")
 _VENUES = "venue_bookings v JOIN branches b ON b.id = v.branch_id"
-_VENUE_DIMS = ("ay", "sube", "etkinlik_turu")
+_VENUE_DIMS = ("ay", "sube", "etkinlik_turu", "etkinlik")
 _INVOICES = (
     "invoices i JOIN sales_orders o ON o.id = i.order_id"
     " JOIN customers c ON c.id = o.customer_id"

@@ -315,3 +315,42 @@ def test_the_held_out_set_is_separate_and_its_reference_plans_run(db: sqlite3.Co
     for question in held_out:
         if question.plan is not None:
             assert run_plan(db, question.plan, TODAY).rows, question.text
+
+
+def test_the_questions_a_person_typed_all_have_reference_plans_that_run(
+    db: sqlite3.Connection,
+) -> None:
+    typed = load_questions(QUESTIONS.with_name("questions-user.json"))
+    assert len(typed) == 12
+    for question in typed:
+        assert question.plan is not None
+        for plan in (question.plan, *question.also):
+            assert run_plan(db, plan, TODAY).rows, question.text
+
+
+def test_single_bookings_can_be_ranked(db: sqlite3.Connection) -> None:
+    said = answer(
+        metric="mekan_cirosu",
+        group_by=["etkinlik"],
+        filters=[{"dimension": "etkinlik_turu", "value": "düğün"}],
+        sort="asc",
+        limit=5,
+    )
+    got = ask("en az para kazandıran 5 düğünü sırala", Says(said), db, TODAY)
+    assert not isinstance(got, Refusal)
+    assert len(got.rows) == 5
+    assert all(row[0].endswith(", dugun") for row in got.rows)
+    assert [row[1] for row in got.rows] == sorted(row[1] for row in got.rows)
+
+
+def test_a_question_with_two_readings_is_right_under_either(db: sqlite3.Connection) -> None:
+    typed = {q.text: q for q in load_questions(QUESTIONS.with_name("questions-user.json"))}
+    question = typed["bu yıl en çok satan 5 ürün nedir"]
+    by_revenue = answer(group_by=["urun"], period="bu_yil", sort="desc", limit=5)
+    by_total = answer(period="bu_yil")
+    assert [
+        r.outcome for r in run([question, question], Says(by_revenue, by_total), db, TODAY)
+    ] == [
+        "right",
+        "wrong",
+    ]

@@ -13,6 +13,8 @@ from aurora.ask.plan import Filter, Period, PeriodKind, Plan
 from aurora.llm import TextModel
 
 NONE = "yok"
+# Only dimensions with a list of stored values can be filtered on: not a month, not one booking.
+FILTERABLE = [d.name for d in DIMENSIONS.values() if d.values is not None]
 
 PLAN_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -24,8 +26,7 @@ PLAN_SCHEMA: dict[str, Any] = {
             "items": {
                 "type": "object",
                 "properties": {
-                    # a month is a period, never a filter
-                    "dimension": {"type": "string", "enum": [d for d in DIMENSIONS if d != "ay"]},
+                    "dimension": {"type": "string", "enum": FILTERABLE},
                     "value": {"type": "string"},
                 },
                 "required": ["dimension", "value"],

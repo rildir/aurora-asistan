@@ -10,7 +10,7 @@ readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
 authors = [{ name = "Ahmet Recep Ildır" }]
-dependencies = ["pydantic>=2.7", "httpx>=0.27"]
+dependencies = ["pydantic>=2.7", "httpx>=0.27", "fastapi>=0.115", "uvicorn>=0.30"]
 
 [project.scripts]
 aurora = "aurora.cli:main"

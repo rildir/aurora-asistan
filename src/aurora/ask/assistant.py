@@ -30,7 +30,7 @@ def ask(question: str, model: TextModel, db: sqlite3.Connection, today: date) ->
         return Refusal(str(error))
 
 
-def _number(value: object, unit: str) -> str:
+def number(value: object, unit: str) -> str:
     if value is None:
         return "-"
     if unit == "kurus":
@@ -42,7 +42,7 @@ def _number(value: object, unit: str) -> str:
 def as_text(answer: Answer) -> str:
     """A plain table for the terminal, followed by what was run."""
     rows = [
-        (*(str(cell) for cell in row[:-1]), _number(row[-1], answer.unit)) for row in answer.rows
+        (*(str(cell) for cell in row[:-1]), number(row[-1], answer.unit)) for row in answer.rows
     ]
     table = [answer.columns, *rows]
     widths = [max(len(line[index]) for line in table) for index in range(len(answer.columns))]

@@ -1,0 +1,249 @@
+[
+  {
+    "q": "en az para kazandıran 5 düğünü sırala",
+    "plan": {
+      "metric": "mekan_cirosu",
+      "group_by": [
+        "etkinlik"
+      ],
+      "filters": [
+        {
+          "dimension": "etkinlik_turu",
+          "value": "dugun"
+        }
+      ],
+      "sort": "asc",
+      "limit": 5
+    }
+  },
+  {
+    "q": "en çok para kazandıran düğün hangisiydi",
+    "plan": {
+      "metric": "mekan_cirosu",
+      "group_by": [
+        "etkinlik"
+      ],
+      "filters": [
+        {
+          "dimension": "etkinlik_turu",
+          "value": "dugun"
+        }
+      ],
+      "sort": "desc",
+      "limit": 1
+    }
+  },
+  {
+    "q": "düğünlerden şu ana kadar ne kadar para kazandık",
+    "plan": {
+      "metric": "mekan_cirosu",
+      "filters": [
+        {
+          "dimension": "etkinlik_turu",
+          "value": "dugun"
+        }
+      ]
+    }
+  },
+  {
+    "q": "aralık ayında kaç tane düğün yapıldı",
+    "plan": {
+      "metric": "rezervasyon_sayisi",
+      "filters": [
+        {
+          "dimension": "etkinlik_turu",
+          "value": "dugun"
+        }
+      ],
+      "period": {
+        "kind": "ay",
+        "month": 12
+      }
+    }
+  },
+  {
+    "q": "bu yıl kaç düğün yapıldı",
+    "plan": {
+      "metric": "rezervasyon_sayisi",
+      "filters": [
+        {
+          "dimension": "etkinlik_turu",
+          "value": "dugun"
+        }
+      ],
+      "period": {
+        "kind": "bu_yil"
+      }
+    }
+  },
+  {
+    "q": "bu yıl yapılan düğünlerden en yüksek cirolu olanlardan 10 tane sırala",
+    "plan": {
+      "metric": "mekan_cirosu",
+      "group_by": [
+        "etkinlik"
+      ],
+      "filters": [
+        {
+          "dimension": "etkinlik_turu",
+          "value": "dugun"
+        }
+      ],
+      "period": {
+        "kind": "bu_yil"
+      },
+      "sort": "desc",
+      "limit": 10
+    }
+  },
+  {
+    "q": "bu yıl yapılan düğünlerden en yüksek tutarlı olanları sırala",
+    "plan": {
+      "metric": "mekan_cirosu",
+      "group_by": [
+        "etkinlik"
+      ],
+      "filters": [
+        {
+          "dimension": "etkinlik_turu",
+          "value": "dugun"
+        }
+      ],
+      "period": {
+        "kind": "bu_yil"
+      },
+      "sort": "desc"
+    }
+  },
+  {
+    "q": "geçen ay en az satış yapan ürünler nelerdir",
+    "plan": {
+      "metric": "satis_adedi",
+      "group_by": [
+        "urun"
+      ],
+      "period": {
+        "kind": "gecen_ay"
+      },
+      "sort": "asc"
+    },
+    "or": [
+      {
+        "metric": "ciro",
+        "group_by": [
+          "urun"
+        ],
+        "period": {
+          "kind": "gecen_ay"
+        },
+        "sort": "asc"
+      }
+    ]
+  },
+  {
+    "q": "geçen ay en az satış yapan stoklar nelerdir",
+    "plan": {
+      "metric": "satis_adedi",
+      "group_by": [
+        "urun"
+      ],
+      "period": {
+        "kind": "gecen_ay"
+      },
+      "sort": "asc"
+    },
+    "or": [
+      {
+        "metric": "ciro",
+        "group_by": [
+          "urun"
+        ],
+        "period": {
+          "kind": "gecen_ay"
+        },
+        "sort": "asc"
+      }
+    ]
+  },
+  {
+    "q": "stok bilgilerini göster",
+    "plan": {
+      "metric": "stok",
+      "group_by": [
+        "urun"
+      ]
+    },
+    "or": [
+      {
+        "metric": "stok",
+        "group_by": [
+          "urun",
+          "kategori"
+        ]
+      },
+      {
+        "metric": "stok",
+        "group_by": [
+          "kategori",
+          "urun"
+        ]
+      }
+    ]
+  },
+  {
+    "q": "bu yıl en çok satan 5 ürün nedir",
+    "plan": {
+      "metric": "satis_adedi",
+      "group_by": [
+        "urun"
+      ],
+      "period": {
+        "kind": "bu_yil"
+      },
+      "sort": "desc",
+      "limit": 5
+    },
+    "or": [
+      {
+        "metric": "ciro",
+        "group_by": [
+          "urun"
+        ],
+        "period": {
+          "kind": "bu_yil"
+        },
+        "sort": "desc",
+        "limit": 5
+      }
+    ]
+  },
+  {
+    "q": "en düşük mekan cirosu hakkında bilgi",
+    "plan": {
+      "metric": "mekan_cirosu",
+      "group_by": [
+        "sube"
+      ],
+      "sort": "asc",
+      "limit": 1
+    },
+    "or": [
+      {
+        "metric": "mekan_cirosu",
+        "group_by": [
+          "ay"
+        ],
+        "sort": "asc",
+        "limit": 1
+      },
+      {
+        "metric": "mekan_cirosu",
+        "group_by": [
+          "etkinlik"
+        ],
+        "sort": "asc",
+        "limit": 1
+      }
+    ]
+  }
+]

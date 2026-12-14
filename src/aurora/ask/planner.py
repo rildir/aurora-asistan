@@ -124,6 +124,9 @@ Kırılımlar:
 {dimensions}
 
 Kurallar:
+- Mekan, düğün, nişan, etkinlik, rezervasyon ya da misafir soruluyorsa mekan_cirosu,
+  rezervasyon_sayisi ya da misafir_sayisi kullan. ciro yalnızca mağaza satışlarıdır.
+- "Vadesi geçmiş" deniyorsa vadesi_gecmis_alacak, denmiyorsa acik_alacak.
 - metric: sorunun istediği ölçü. Listede karşılığı yoksa ya da soru veriyi değiştirmek istiyorsa
   "{NONE}" yaz. Yakın bir ölçüyle idare etme.
 - group_by: "şubelere göre", "hangi ürün", "aylara göre" gibi ifadelerde ilgili kırılım. Tek bir

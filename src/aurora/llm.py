@@ -1,0 +1,61 @@
+"""The one place that talks to a model.
+
+Everything else asks for `VisionModel`, so tests run without a model and another provider can be
+added without touching the reader.
+"""
+
+import base64
+import os
+from typing import Any, Protocol
+
+import httpx
+
+DEFAULT_HOST = "http://localhost:11434"
+DEFAULT_MODEL = "gemma3:4b"
+
+
+class ModelError(RuntimeError):
+    """The model could not be reached or did not answer."""
+
+
+class VisionModel(Protocol):
+    def read_json(self, prompt: str, image: bytes, schema: dict[str, Any]) -> str:
+        """Ask about one image and get back text that should be JSON in the given shape."""
+        ...
+
+
+class OllamaModel:
+    def __init__(
+        self,
+        model: str | None = None,
+        host: str | None = None,
+        client: httpx.Client | None = None,
+    ) -> None:
+        self.model = model or os.environ.get("AURORA_MODEL", DEFAULT_MODEL)
+        self.host = (host or os.environ.get("OLLAMA_HOST", DEFAULT_HOST)).rstrip("/")
+        # The first call loads the model into memory and can take a minute.
+        self._client = client or httpx.Client(timeout=180)
+
+    def read_json(self, prompt: str, image: bytes, schema: dict[str, Any]) -> str:
+        payload = {
+            "model": self.model,
+            "stream": False,
+            "format": schema,
+            # Reading is not creative work: the same image should give the same answer.
+            "options": {"temperature": 0},
+            "messages": [
+                {
+                    "role": "user",
+                    "content": prompt,
+                    "images": [base64.b64encode(image).decode("ascii")],
+                }
+            ],
+        }
+        try:
+            response = self._client.post(f"{self.host}/api/chat", json=payload)
+            response.raise_for_status()
+            return str(response.json()["message"]["content"])
+        except httpx.ConnectError as error:
+            raise ModelError(f"Ollama is not running at {self.host}.") from error
+        except (httpx.HTTPError, KeyError, ValueError) as error:
+            raise ModelError(f"Ollama did not answer: {error}") from error

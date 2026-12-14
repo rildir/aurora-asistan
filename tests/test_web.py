@@ -79,7 +79,11 @@ def test_the_period_is_spelled_out(db_path: Path, question: str, said: str, peri
 
 
 def test_a_refusal_gives_its_reason(db_path: Path) -> None:
-    body = client(db_path, plan(metric="yok")).post("/api/ask", json={"question": "Kâr?"}).json()
+    body = (
+        client(db_path, plan(metric="yok"))
+        .post("/api/ask", json={"question": "Rakiplerimiz kim?"})
+        .json()
+    )
     assert body["kind"] == "refusal"
     assert "cevaplayamıyorum" in body["reason"]
 

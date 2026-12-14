@@ -9,7 +9,7 @@ import pytest
 from aurora.ask import DIMENSIONS, METRICS, Plan, run_plan
 from aurora.ask.assistant import Refusal, as_text, ask
 from aurora.ask.evaluate import Question, load_questions, report, run, same_rows
-from aurora.ask.linking import asks_to_change, mentions, period_in
+from aurora.ask.linking import asks_to_change, mentions, not_recorded, period_in
 from aurora.ask.planner import NoPlan, make_plan, prompt_for
 from aurora.ask.query import open_read_only
 from aurora.demo import TODAY, build
@@ -69,7 +69,7 @@ def test_an_answer_that_is_not_a_plan_is_not_guessed_at(said: str) -> None:
 
 
 def test_a_question_outside_the_data_is_refused(db: sqlite3.Connection) -> None:
-    got = ask("En kârlı ürün?", Says(answer(metric="yok")), db, TODAY)
+    got = ask("Rakiplerimiz kimler?", Says(answer(metric="yok")), db, TODAY)
     assert isinstance(got, Refusal)
 
 
@@ -108,8 +108,8 @@ def test_a_run_tells_right_wrong_and_the_two_kinds_of_refusal_apart(db: sqlite3.
         Question("Şubelere göre ciro?", by_branch),
         Question("Şubelere göre ciro nedir?", by_branch),
         Question("Şube şube ciro?", by_branch),
-        Question("Maaşlar?", None),
-        Question("Kaç çalışanımız var?", None),
+        Question("Yarın hava nasıl olacak?", None),
+        Question("Rakiplerimiz kimler?", None),
     ]
     model = Says(
         answer(group_by=["sube"]),
@@ -431,3 +431,36 @@ def test_a_shop_question_is_not_moved_to_the_venue_side(db: sqlite3.Connection) 
     got = ask("Bursa mağazasının cirosu?", Says(said), db, TODAY)
     assert not isinstance(got, Refusal)
     assert got.plan.metric == "ciro"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "En kârlı ürünümüz hangisi?",
+        "bu ay ne kadar kar ettik",
+        "Hangi çalışan en çok satış yaptı?",
+        "Çalışanların toplam maaşı ne kadar?",
+        "ürün maliyetleri nedir",
+    ],
+)
+def test_what_the_records_do_not_hold_is_said_without_asking_the_model(
+    db: sqlite3.Connection, question: str
+) -> None:
+    model = Says(answer(group_by=["urun"], sort="desc", limit=1))
+    got = ask(question, model, db, TODAY)
+    assert isinstance(got, Refusal)
+    assert "kayıtlarda yok" in got.reason
+    assert model.prompts == []
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Kargo şirketi Kaya Lojistik ne kadar alışveriş yaptı?",
+        "Karşılaştır: bu ay ve geçen ay ciro",
+        "Kırtasiye kategorisinin cirosu?",
+        "Elemanter bir soru: toplam ciro?",
+    ],
+)
+def test_words_that_only_look_like_those_are_left_alone(question: str) -> None:
+    assert not_recorded(question) is None

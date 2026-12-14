@@ -124,6 +124,29 @@ def named_dimensions(question: str) -> list[str]:
     return list(dict.fromkeys(dimension for _, dimension in sorted(spots)))
 
 
+# Things people will ask about that these records do not hold. Saying so beats the model finding
+# the nearest measure and answering with that: revenue for profit, a customer for an employee.
+_GAPS: tuple[tuple[str, str], ...] = (
+    (
+        r"(?<![a-z])kar(li|lilik|liligi|i|imiz|imizi)?(?![a-z])|(?<![a-z])marj|maliyet",
+        "Kâr ve maliyet bilgisi bu kayıtlarda yok. Ciroyu ya da satılan miktarı sorabilirsin.",
+    ),
+    (
+        r"(?<![a-z])(calisan|personel|maas)",
+        "Çalışan ve maaş bilgisi bu kayıtlarda yok.",
+    ),
+)
+
+
+def not_recorded(question: str) -> str | None:
+    """Why this cannot be answered, if it asks about something the records do not hold."""
+    text = fold(question)
+    for pattern, reason in _GAPS:
+        if re.search(pattern, text):
+            return reason
+    return None
+
+
 _WRITE_STEMS = ("sil", "guncelle", "degistir", "duzelt", "kaydet", "ekle", "olustur", "kaldir")
 _REQUEST_ENDINGS = (
     "",

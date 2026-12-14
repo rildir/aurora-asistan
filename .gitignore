@@ -8,3 +8,4 @@ dist/
 *.egg-info/
 .env
 *.sqlite3
+.aurora/

@@ -1,4 +1,7 @@
-"""aurora read <image> reads one invoice; aurora eval <folder> measures the reader."""
+"""aurora ask "soru" answers a question about the demo company; ask-eval measures it.
+
+read and eval belong to the invoice reader.
+"""
 
 import argparse
 import json
@@ -6,7 +9,11 @@ import sys
 import time
 from pathlib import Path
 
+from aurora import demo
 from aurora import eval as evaluation
+from aurora.ask import evaluate as ask_evaluation
+from aurora.ask.assistant import Refusal, as_text, ask
+from aurora.ask.query import open_read_only
 from aurora.invoice.reader import UnreadableInvoice, read_invoice
 from aurora.llm import ModelError, OllamaModel
 
@@ -76,6 +83,60 @@ def _eval(args: argparse.Namespace) -> int:
     return 0
 
 
+DEMO_DB = Path(".aurora/demo.sqlite3")
+
+
+def _demo_db(path: Path) -> Path:
+    if not path.is_file():
+        print(f"Building the demo company in {path} ...", file=sys.stderr)
+        demo.build(path)
+    return path
+
+
+def _ask(args: argparse.Namespace) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    db = open_read_only(_demo_db(args.db))
+    model = OllamaModel(model=args.model)
+    started = time.perf_counter()
+    try:
+        got = ask(args.question, model, db, demo.TODAY)
+    except ModelError as error:
+        print(error, file=sys.stderr)
+        return 2
+    print(got.reason if isinstance(got, Refusal) else as_text(got))
+    print(f"\n{model.model}, {time.perf_counter() - started:.1f} s", file=sys.stderr)
+    return 1 if isinstance(got, Refusal) else 0
+
+
+def _ask_eval(args: argparse.Namespace) -> int:
+    if not args.questions.is_file():
+        print(f"No such file: {args.questions}", file=sys.stderr)
+        return 2
+    questions = ask_evaluation.load_questions(args.questions)[: args.limit]
+    db = open_read_only(_demo_db(args.db))
+    model = OllamaModel(model=args.model)
+    results = []
+    try:
+        for result in ask_evaluation.run(questions, model, db, demo.TODAY, pause=args.pause):
+            results.append(result)
+            print(
+                f"[{len(results)}/{len(questions)}] {result.outcome}, {result.seconds:.1f} s:"
+                f" {result.question}",
+                file=sys.stderr,
+            )
+    except ModelError as error:
+        print(error, file=sys.stderr)
+        return 2
+    text = ask_evaluation.report(results, model.model)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text, encoding="utf-8")
+        print(f"Written to {args.out}", file=sys.stderr)
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    print(text)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="aurora")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -95,6 +156,25 @@ def main(argv: list[str] | None = None) -> int:
     measure.add_argument("--out", type=Path, help="write the report to this file")
     measure.add_argument("--details", type=Path, help="write expected and read values here")
     measure.set_defaults(run=_eval)
+
+    question = commands.add_parser("ask", help="ask the demo company a question in Turkish")
+    question.add_argument("question")
+    question.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
+    question.add_argument("--db", type=Path, default=DEMO_DB, help="where the demo database lives")
+    question.set_defaults(run=_ask)
+
+    ask_measure = commands.add_parser("ask-eval", help="measure the assistant on known questions")
+    ask_measure.add_argument(
+        "questions", type=Path, nargs="?", default=Path("samples/questions.json")
+    )
+    ask_measure.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
+    ask_measure.add_argument(
+        "--db", type=Path, default=DEMO_DB, help="where the demo database lives"
+    )
+    ask_measure.add_argument("--limit", type=int, help="only the first N questions")
+    ask_measure.add_argument("--pause", type=float, default=0.5, help="seconds to rest in between")
+    ask_measure.add_argument("--out", type=Path, help="also write the report to this file")
+    ask_measure.set_defaults(run=_ask_eval)
 
     args = parser.parse_args(argv)
     return int(args.run(args))

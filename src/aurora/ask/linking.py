@@ -10,6 +10,7 @@ import sqlite3
 from dataclasses import dataclass
 
 from aurora.ask.catalog import DIMENSIONS
+from aurora.ask.plan import Period, PeriodKind
 
 _FOLD = str.maketrans("ıİşŞğĞüÜöÖçÇâÂîÎûÛ", "iissgguuooccaaiiuu")
 MONTHS = (
@@ -58,10 +59,40 @@ def mentions(db: sqlite3.Connection, question: str) -> list[Mention]:
     return list(dict.fromkeys(kept))
 
 
-def names_month(question: str, month: int) -> bool:
-    """Whether the question really names this month, in words or as '11. ay'."""
+_PHRASES: tuple[tuple[str, PeriodKind], ...] = (
+    (r"\bbu ay", "bu_ay"),
+    (r"\bgecen ay", "gecen_ay"),
+    (r"\bbu (yil|sene)", "bu_yil"),
+    (r"\bson (7|yedi) gun|\bson (bir )?hafta", "son_7_gun"),
+    (r"\bson (30|otuz) gun|\bson bir ay", "son_30_gun"),
+)
+
+
+def period_in(question: str) -> Period | None:
+    """The period the question states in so many words, or None if it states none.
+
+    These phrases are a short closed list, so reading them is a lookup, not a judgement. When one
+    is there, it is used and the model's own idea of the period is ignored.
+    """
     text = fold(question)
-    return MONTHS[month - 1] in text or bool(re.search(rf"\b{month}\. ?ay", text))
+    for pattern, kind in _PHRASES:
+        if re.search(pattern, text):
+            return Period(kind=kind)
+    lowered = question.replace("İ", "i").replace("I", "ı").lower()
+    for number, month in enumerate(MONTHS, 1):
+        for match in re.finditer(rf"(?<![a-z]){month}", text):
+            # "nişan" (an engagement party) folds to "nisan" (April); only the second is a month.
+            if month == "nisan" and "ş" in lowered[match.start() : match.end()]:
+                continue
+            return Period(kind="ay", month=number)
+    return None
+
+
+def in_question(question: str, value: str) -> bool:
+    """Whether a filter value could have come from the question, and was not made up."""
+    text, wanted = fold(question), fold(value)
+    first = wanted.split()[0] if wanted.split() else ""
+    return bool(wanted) and (wanted in text or (len(first) >= 3 and first in text))
 
 
 _WRITE_STEMS = ("sil", "guncelle", "degistir", "duzelt", "kaydet", "ekle", "olustur", "kaldir")

@@ -8,7 +8,7 @@ fix would itself be a guess, the plan is left alone and the query refuses it.
 import sqlite3
 
 from aurora.ask.catalog import METRICS, Metric
-from aurora.ask.linking import Mention, names_month
+from aurora.ask.linking import Mention, in_question, period_in
 from aurora.ask.plan import Filter, Period, Plan, PlanError
 from aurora.ask.query import resolve
 
@@ -34,7 +34,9 @@ def mend(db: sqlite3.Connection, plan: Plan, question: str, known: list[Mention]
     if metric is None:
         return plan
 
-    filters = [_home(db, metric, chosen) for chosen in plan.filters]
+    # A value that is nowhere in the question is the model's invention, not something to look up.
+    asked = [chosen for chosen in plan.filters if in_question(question, chosen.value)]
+    filters = [_home(db, metric, chosen) for chosen in asked]
     # A value the question names, under a dimension this measure has, that the plan left out.
     for mention in known:
         alone = sum(m.dimension == mention.dimension for m in known) == 1
@@ -46,9 +48,15 @@ def mend(db: sqlite3.Connection, plan: Plan, question: str, known: list[Mention]
     pinned = {f.dimension for f in filters}
     group_by = tuple(name for name in plan.group_by if name not in pinned)
 
-    period = plan.period
-    if period.kind == "ay" and period.month and not names_month(question, period.month):
-        period = Period()  # the question names no such month; the model made it up
+    stated = period_in(question)
+    if metric.date is None:
+        period = Period()  # a snapshot of now has no period
+    elif stated is not None:
+        period = stated
+    elif plan.period.kind == "ay":
+        period = Period()  # the question names no month; the model made one up
+    else:
+        period = plan.period
 
     return plan.model_copy(
         update={"filters": tuple(filters), "group_by": group_by, "period": period}

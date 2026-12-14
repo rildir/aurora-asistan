@@ -9,7 +9,7 @@ import pytest
 from aurora.ask import DIMENSIONS, METRICS, Plan, run_plan
 from aurora.ask.assistant import Refusal, as_text, ask
 from aurora.ask.evaluate import Question, load_questions, report, run, same_rows
-from aurora.ask.linking import asks_to_change, mentions
+from aurora.ask.linking import asks_to_change, mentions, period_in
 from aurora.ask.planner import NoPlan, make_plan, prompt_for
 from aurora.ask.query import open_read_only
 from aurora.demo import TODAY, build
@@ -168,8 +168,69 @@ def test_a_request_to_change_data_never_reaches_the_model(db: sqlite3.Connection
     assert model.prompts == []
 
 
-# What gemma3:4b really answered on the first run, and the question it got wrong with it.
+@pytest.mark.parametrize(
+    ("question", "kind", "month"),
+    [
+        ("Bu ay toplam ciromuz ne kadar?", "bu_ay", None),
+        ("LED ampulden geçen ay kaç adet sattık?", "gecen_ay", None),
+        ("Mekanların bu yılki toplam cirosu?", "bu_yil", None),
+        ("Son 30 günün cirosu ne kadar?", "son_30_gun", None),
+        ("Son 7 günde kaç sipariş aldık?", "son_7_gun", None),
+        ("Aurora Bahçe'nin ağustos cirosu?", "ay", 8),
+        ("Subat ayinda kac siparis?", "ay", 2),
+        ("Nisan ayında kaç düğün oldu?", "ay", 4),
+    ],
+)
+def test_a_period_said_in_words_is_read_by_code(
+    question: str, kind: str, month: int | None
+) -> None:
+    period = period_in(question)
+    assert period is not None
+    assert (period.kind, period.month) == (kind, month)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Nişanlardan toplam ne kadar gelir geldi?",
+        "Aylara göre ciro nasıl değişti?",
+        "Mekan cirosunun en yüksek olduğu ay hangisi?",
+        "Toplam açık alacağımız ne kadar?",
+    ],
+)
+def test_a_question_that_states_no_period_has_none(question: str) -> None:
+    assert period_in(question) is None
+
+
+# What gemma3:4b really answered on the first two runs, and the question that went wrong with it.
 FIRST_RUN_SLIPS = [
+    ("Bu ay toplam ciromuz ne kadar?", answer(period="ay", month=12)),
+    (
+        "LED ampulden geçen ay kaç adet sattık?",
+        answer(
+            metric="satis_adedi",
+            filters=[{"dimension": "urun", "value": "LED ampul 9 W"}],
+            period="ay",
+            month=11,
+        ),
+    ),
+    ("Aylara göre ciro nasıl değişti?", answer(group_by=["ay"], period="ay", month=0)),
+    (
+        "Geçen ay ne kadarlık satın alma yaptık?",
+        answer(
+            metric="alis_tutari",
+            filters=[{"dimension": "tedarikci", "value": "yok"}],
+            period="gecen_ay",
+        ),
+    ),
+    (
+        "Mekanların bu yılki toplam cirosu ne kadar?",
+        answer(
+            metric="mekan_cirosu",
+            filters=[{"dimension": "sube", "value": "melek"}],
+            period="bu_yil",
+        ),
+    ),
     (
         "Toptan müşterilerden bu yıl ne kadar ciro elde ettik?",
         answer(filters=[{"dimension": "musteri_sehri", "value": "Toptan"}], period="bu_yil"),
@@ -230,6 +291,14 @@ def test_the_slips_of_the_first_run_now_end_in_the_right_rows(
     got = ask(question, Says(said), db, TODAY)
     assert not isinstance(got, Refusal), got
     assert same_rows(run_plan(db, reference, TODAY), got)
+
+
+def test_a_value_the_question_does_name_is_still_refused_when_it_does_not_exist(
+    db: sqlite3.Connection,
+) -> None:
+    said = answer(filters=[{"dimension": "sube", "value": "Ankara"}])
+    got = ask("Ankara mağazasının cirosu ne kadar?", Says(said), db, TODAY)
+    assert isinstance(got, Refusal)
 
 
 def test_mending_does_not_touch_a_plan_that_was_already_right(db: sqlite3.Connection) -> None:

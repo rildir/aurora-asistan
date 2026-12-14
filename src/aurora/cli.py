@@ -1,6 +1,7 @@
 """aurora read <image> reads one invoice; aurora eval <folder> measures the reader."""
 
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -59,6 +60,12 @@ def _eval(args: argparse.Namespace) -> int:
         print(error, file=sys.stderr)
         return 2
     text = evaluation.report(results, model.model)
+    if args.details:
+        args.details.parent.mkdir(parents=True, exist_ok=True)
+        args.details.write_text(
+            json.dumps(evaluation.details(results), ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text, encoding="utf-8")
@@ -86,6 +93,7 @@ def main(argv: list[str] | None = None) -> int:
         "--pause", type=float, default=1.0, help="seconds to rest between invoices"
     )
     measure.add_argument("--out", type=Path, help="write the report to this file")
+    measure.add_argument("--details", type=Path, help="write expected and read values here")
     measure.set_defaults(run=_eval)
 
     args = parser.parse_args(argv)

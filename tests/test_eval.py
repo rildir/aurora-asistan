@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from aurora.eval import compare, load_cases, report, run
+from aurora.eval import compare, details, load_cases, report, run
 from aurora.invoice import Invoice
 
 EVAL_SET = Path(__file__).parent.parent / "samples/eval"
@@ -88,3 +88,21 @@ def test_a_run_reports_right_wrong_stopped_and_unreadable(tmp_path: Path) -> Non
     assert "that passed every check: 1" in text
     assert "| fatura_no | 1/4 (25%) |" in text
     assert "- 003-photo (PASSED): fatura_no" in text
+    assert details(results) == [
+        {
+            "name": "002-clean",
+            "state": "stopped",
+            "wrong": {"fatura_no": {"expected": "KZR2026000004871", "got": "KZR2020600004871"}},
+        },
+        {
+            "name": "003-photo",
+            "state": "passed",
+            "wrong": {"fatura_no": {"expected": "KZR2026000004871", "got": "KZR2026000004817"}},
+        },
+        {
+            "name": "004-photo",
+            "state": "unreadable",
+            "error": "The answer is not JSON: Expecting value",
+            "raw": "okuyamadım",
+        },
+    ]

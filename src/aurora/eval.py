@@ -7,11 +7,13 @@ person has to notice.
 """
 
 import json
+import re
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 from aurora.invoice.reader import UnreadableInvoice, read_invoice
 from aurora.invoice.schema import Invoice
@@ -49,6 +51,11 @@ class CaseResult:
     wrong: list[str] = field(default_factory=list)
     flagged: bool = False
     unreadable: bool = False
+    expected: Invoice | None = None
+    got: Invoice | None = None
+    # why there is no reading, and what the model said instead
+    error: str = ""
+    raw: str = ""
 
     @property
     def correct(self) -> bool:
@@ -99,15 +106,77 @@ def run(
         started = clock()
         try:
             reading = read_invoice(case.image.read_bytes(), model)
-        except UnreadableInvoice:
+        except UnreadableInvoice as error:
             counts, wrong = compare(case.expected, None)
-            yield CaseResult(case.name, clock() - started, counts, wrong, unreadable=True)
+            yield CaseResult(
+                case.name,
+                clock() - started,
+                counts,
+                wrong,
+                unreadable=True,
+                expected=case.expected,
+                error=str(error),
+                raw=error.raw,
+            )
         else:
             counts, wrong = compare(case.expected, reading.invoice)
             flagged = any(finding.severity == "error" for finding in reading.findings)
-            yield CaseResult(case.name, clock() - started, counts, wrong, flagged)
+            yield CaseResult(
+                case.name,
+                clock() - started,
+                counts,
+                wrong,
+                flagged,
+                expected=case.expected,
+                got=reading.invoice,
+            )
         if pause:
             time.sleep(pause)
+
+
+_LINE = re.compile(r"kalemler\[(\d+)\]\.(\w+)")
+
+
+def _value(invoice: Invoice | None, where: str) -> str | None:
+    if invoice is None:
+        return None
+    match = _LINE.fullmatch(where)
+    if match is None:
+        value = getattr(invoice, where, None)
+    else:
+        index = int(match.group(1))
+        line = invoice.kalemler[index] if index < len(invoice.kalemler) else None
+        value = getattr(line, match.group(2), None)
+    return None if value is None else str(value)
+
+
+def details(results: list[CaseResult]) -> list[dict[str, Any]]:
+    """For every invoice that was not read right: what was expected and what came back."""
+    out: list[dict[str, Any]] = []
+    for result in results:
+        if result.correct:
+            continue
+        entry: dict[str, Any] = {
+            "name": result.name,
+            "state": "unreadable"
+            if result.unreadable
+            else "stopped"
+            if result.flagged
+            else "passed",
+        }
+        if result.unreadable:
+            entry["error"] = result.error
+            entry["raw"] = result.raw
+        else:
+            entry["wrong"] = {
+                where: {
+                    "expected": _value(result.expected, where),
+                    "got": _value(result.got, where),
+                }
+                for where in result.wrong
+            }
+        out.append(entry)
+    return out
 
 
 def _share(right: int, total: int) -> str:

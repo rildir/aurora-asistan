@@ -8,6 +8,7 @@ from typing import Any, get_args
 from pydantic import ValidationError
 
 from aurora.ask.catalog import DIMENSIONS, METRICS
+from aurora.ask.linking import Mention
 from aurora.ask.plan import Filter, Period, PeriodKind, Plan
 from aurora.llm import TextModel
 
@@ -23,7 +24,8 @@ PLAN_SCHEMA: dict[str, Any] = {
             "items": {
                 "type": "object",
                 "properties": {
-                    "dimension": {"type": "string", "enum": list(DIMENSIONS)},
+                    # a month is a period, never a filter
+                    "dimension": {"type": "string", "enum": [d for d in DIMENSIONS if d != "ay"]},
                     "value": {"type": "string"},
                 },
                 "required": ["dimension", "value"],
@@ -97,12 +99,16 @@ class NoPlan:
     reason: str
 
 
-def prompt_for(question: str, today: date) -> str:
+def prompt_for(question: str, today: date, known: list[Mention] | None = None) -> str:
     metrics = "\n".join(
         f"- {m.name}: {m.label}. {m.description} Kırılımlar: {', '.join(m.dimensions)}"
         for m in METRICS.values()
     )
     dimensions = "\n".join(f"- {d.name}: {d.label}" for d in DIMENSIONS.values())
+    found = "".join(f"\n- {m.dimension}: {m.value}" for m in known or [])
+    hints = (
+        f"\nSoruda geçen kayıtlı değerler (bunları filtre olarak kullan):{found}\n" if found else ""
+    )
     examples = "\n\n".join(
         f"Soru: {asked}\nPlan: {json.dumps(plan, ensure_ascii=False)}" for asked, plan in EXAMPLES
     )
@@ -124,8 +130,10 @@ Kurallar:
   toplam isteniyorsa boş liste.
 - filters: soruda adı geçen belirli şube, ürün, kategori, müşteri, segment, şehir, tedarikçi ya da
   etkinlik türü. Değeri soruda geçtiği gibi yaz.
-- period: bu_ay, gecen_ay, bu_yil, son_7_gun, son_30_gun. Belirli bir ay adı geçiyorsa "ay" ve
-  month alanına ayın numarası. Dönem belirtilmemişse tum_zamanlar. period "ay" değilse month 0.
+- period: bu_ay, gecen_ay, bu_yil, son_7_gun, son_30_gun. Soruda bir ay adı (ocak, şubat, ...)
+  geçiyorsa "ay" ve month alanına ayın numarası. Ay adı geçmiyorsa period "ay" olamaz. Dönem
+  belirtilmemişse tum_zamanlar. "Aylara göre" bir dönem değil, kırılımdır. period "ay" değilse
+  month 0.
 - sort ve limit: "en çok", "en yüksek" için desc; "en az", "en düşük" için asc. "Hangisi" tek
   sonuç ister, limit 1. "İlk 5", "en çok satan 3" gibi ifadelerde o sayı. Sıralama istenmiyorsa
   sort "{NONE}", limit 0.
@@ -135,11 +143,13 @@ Kurallar:
 {examples}
 
 Soru: {question}
-Plan:"""
+{hints}Plan:"""
 
 
-def make_plan(question: str, model: TextModel, today: date) -> Plan | NoPlan:
-    raw = model.answer_json(prompt_for(question, today), PLAN_SCHEMA)
+def make_plan(
+    question: str, model: TextModel, today: date, known: list[Mention] | None = None
+) -> Plan | NoPlan:
+    raw = model.answer_json(prompt_for(question, today, known), PLAN_SCHEMA)
     try:
         data = json.loads(raw)
         if not isinstance(data, dict):

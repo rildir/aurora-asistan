@@ -4,6 +4,8 @@ import sqlite3
 from dataclasses import dataclass
 from datetime import date
 
+from aurora.ask.linking import asks_to_change, mentions
+from aurora.ask.mend import mend
 from aurora.ask.plan import PlanError
 from aurora.ask.planner import NoPlan, make_plan
 from aurora.ask.query import Answer, run_plan
@@ -16,11 +18,14 @@ class Refusal:
 
 
 def ask(question: str, model: TextModel, db: sqlite3.Connection, today: date) -> Answer | Refusal:
-    plan = make_plan(question, model, today)
+    if asks_to_change(question):
+        return Refusal("Ben veriyi yalnızca okuyabilirim. Kayıt ekleyemem, değiştiremem, silemem.")
+    known = mentions(db, question)
+    plan = make_plan(question, model, today, known)
     if isinstance(plan, NoPlan):
         return Refusal(plan.reason)
     try:
-        return run_plan(db, plan, today)
+        return run_plan(db, mend(db, plan, question, known), today)
     except PlanError as error:
         return Refusal(str(error))
 

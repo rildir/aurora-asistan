@@ -93,10 +93,11 @@ def run(
     method: Method = "words",
     vectors: Vectors | None = None,
     clock: Callable[[], float] = time.perf_counter,
+    top: int = TOP,
 ) -> Iterator[Result]:
     for question in questions:
         started = clock()
-        found = search(chunks, question.text, method, vectors, TOP)
+        found = search(chunks, question.text, method, vectors, top)
         got = answer(question.text, found, model)
         seconds = clock() - started
         place = place_of(question, found)
@@ -108,7 +109,7 @@ def run(
             else:
                 outcome, note = "rightly_refused", ""
         elif not isinstance(got, DocAnswer):
-            outcome, note = "refused", got.reason
+            outcome, note = "refused", got.reason + (f" ← {got.said}" if got.said else "")
         else:
             from_right = (got.source.doc, got.source.section) == (question.doc, question.section)
             said = fold(got.text + " " + got.quote)
@@ -120,7 +121,7 @@ def run(
         yield Result(question.text, outcome, place, seconds, note)
 
 
-def report(results: Sequence[Result], model_name: str, method: Method) -> str:
+def report(results: Sequence[Result], model_name: str, method: Method, top: int = TOP) -> str:
     count = {outcome: sum(r.outcome == outcome for r in results) for outcome in Outcome.__args__}  # type: ignore[attr-defined]
     covered = count["right"] + count["wrong"] + count["refused"]
     uncovered = count["rightly_refused"] + count["answered_unanswerable"]
@@ -132,9 +133,9 @@ def report(results: Sequence[Result], model_name: str, method: Method) -> str:
         return f"{part}/{whole} ({100 * part / whole:.0f}%)" if whole else "0/0"
 
     lines = [
-        f"# Document questions: {model_name}, search by {method}",
+        f"# Document questions: {model_name}, search by {method}, top {top}",
         "",
-        f"- Right passage in the top {TOP}: {share(in_top, covered)}",
+        f"- Right passage among those shown to the model: {share(in_top, covered)}",
         f"- Answered right, from the right passage: {share(count['right'], covered)}",
         f"- Answered wrong, with a real quote to make it look right: {count['wrong']}",
         f"- Said the documents do not cover it, though they do: {count['refused']}",

@@ -78,11 +78,18 @@ answered by a rule somebody wrote down. `aurora docs-ask` searches the house rul
 The same idea as with the data: the model has to return the sentence it relied on, word for word,
 and code looks for that sentence in the passage. If it is not there, nothing is shown.
 
-Passages can be found by shared words, by meaning (embeddings), or by both. Search and answering
-are measured apart, so a wrong answer can be traced to the half that caused it. Searching by words
-alone puts the right passage first for 23 of 32 questions and in the top three for 27. The five it
-misses are the ones where the question and the rule use different words for the same thing, "zam"
-and "fiyat artışı". The other two ways and the answers are not measured yet.
+Passages can be found by shared words, by meaning (embeddings), or by both merged. Search and
+answering are measured apart, so a wrong answer can be traced to the half that caused it.
+
+| | Right passage first | In the top 3 |
+| --- | --- | --- |
+| By words | 23 of 32 | 27 of 32 |
+| By meaning (bge-m3) | 31 of 32 | 32 of 32 |
+| Both, merged | 26 of 32 | 30 of 32 |
+
+Meaning alone beat the merge here, so it is the default. The answers are the weak half: in the
+first run `gemma3:4b` answered 23 of 32 right, and twice gave a wrong answer with a real quote
+under it. [The notes](docs/eval/2026-12-15-docs-first-run.md) say what was changed after that.
 
 ## Try it
 
@@ -132,7 +139,8 @@ pytest
 - [x] A larger model, measured the same way
 - [x] The small model for the plan, the larger one only to say "this has no answer". Measured, not a clear gain
 - [x] Questions about documents, with the quoted sentence checked in code
-- [ ] Search by meaning and the answers, measured
+- [x] Search by words, by meaning and by both, measured
+- [ ] The answers, measured again after the first run's fixes
 - [ ] One box on the page for both kinds of question
 
 ## The invoice reader

@@ -7,7 +7,14 @@ import pytest
 
 from aurora.ask.linking import fold
 from aurora.cli import main
-from aurora.docs.answer import NOT_COVERED, DocAnswer, NotCovered, answer
+from aurora.docs.answer import (
+    FIGURE_ELSEWHERE,
+    NOT_COVERED,
+    NOT_PROVEN,
+    DocAnswer,
+    NotCovered,
+    answer,
+)
 from aurora.docs.chunks import Chunk, load, split
 from aurora.docs.evaluate import DocQuestion, load_questions, report, run, search_report
 from aurora.docs.search import Vectors, by_words, merged, search, words
@@ -126,9 +133,22 @@ def test_a_quote_that_is_not_in_the_passage_is_not_shown() -> None:
         answer="Aylık %5.",
     )
     got = answer("Gecikme faizi ne kadar?", found, made_up)
-    assert got == NotCovered(
-        "Cevabı belgelerdeki bir cümleyle doğrulayamadım, o yüzden göstermiyorum."
+    assert isinstance(got, NotCovered)
+    assert got.reason == NOT_PROVEN
+    assert got.said.startswith("odeme-ve-vade / Gecikme: Aylık %5. «Vadesi geçen")
+
+
+def test_a_figure_from_another_passage_is_not_shown_under_this_one() -> None:
+    found = [passage("stok-ve-satinalma", "Sipariş günü")]
+    mixed = Says(
+        found=True,
+        source=1,
+        quote="bunun için depo müdürünün yazılı onayı gerekir",
+        answer="Tedarikçi fiyatını %10'dan fazla artırırsa depo müdürünün onayı gerekir.",
     )
+    got = answer("Tedarikçi zam yaparsa kimin onayı gerekir?", found, mixed)
+    assert isinstance(got, NotCovered)
+    assert got.reason == FIGURE_ELSEWHERE
 
 
 @pytest.mark.parametrize(
@@ -191,7 +211,7 @@ def test_measuring_tells_a_search_miss_from_a_wrong_answer() -> None:
     assert [result.outcome for result in results] == ["right", "wrong", "answered_unanswerable"]
     assert results[0].place == 1
     text = report(results, "test-model", "words")
-    assert "- Right passage in the top 3: 2/2 (100%)" in text
+    assert "- Right passage among those shown to the model: 2/2 (100%)" in text
     assert "- Answered right, from the right passage: 1/2 (50%)" in text
     assert "- [wrong] Paletler kimin? (passage was number 1)" in text
 

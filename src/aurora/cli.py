@@ -182,7 +182,7 @@ def _docs_ask(args: argparse.Namespace) -> int:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     chunks = load_docs(args.docs)
     try:
-        found = search(chunks, args.question, args.search, _vectors(args))
+        found = search(chunks, args.question, args.search, _vectors(args), args.top)
         got = answer(args.question, found, OllamaModel(model=args.model))
     except ModelError as error:
         print(error, file=sys.stderr)
@@ -207,7 +207,7 @@ def _docs_eval(args: argparse.Namespace) -> int:
             model = OllamaModel(model=args.model)
             results = []
             for result in docs_evaluation.run(
-                questions, chunks, model, args.search, _vectors(args)
+                questions, chunks, model, args.search, _vectors(args), top=args.top
             ):
                 results.append(result)
                 print(
@@ -215,7 +215,7 @@ def _docs_eval(args: argparse.Namespace) -> int:
                     f" {result.question}",
                     file=sys.stderr,
                 )
-            text = docs_evaluation.report(results, model.model, args.search)
+            text = docs_evaluation.report(results, model.model, args.search, args.top)
     except ModelError as error:
         print(error, file=sys.stderr)
         return 2
@@ -321,8 +321,11 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument(
             "--search",
             choices=["words", "meaning", "both"],
-            default="both",
+            default="meaning",
             help="how passages are found; 'words' needs no embedding model",
+        )
+        command.add_argument(
+            "--top", type=int, default=3, help="how many passages the model is shown"
         )
         command.add_argument("--embedder", help="Ollama embedding model (default: bge-m3)")
 

@@ -3,9 +3,13 @@
 The model gets the passages and must return the sentence it relied on, word for word. Code then
 looks for that sentence in the passage. If it is not there, the answer is not shown: a model that
 has to quote cannot answer from what it merely believes.
+
+A real quote is not enough. In the first run the model quoted one passage and took "%10" from
+another. So every figure in the answer must also stand in the passage it cites.
 """
 
 import json
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -15,6 +19,8 @@ from aurora.docs.chunks import Chunk
 from aurora.llm import TextModel
 
 NOT_COVERED = "Belgelerde bununla ilgili bir kural bulamadım."
+NOT_PROVEN = "Cevabı belgelerdeki bir cümleyle doğrulayamadım, o yüzden göstermiyorum."
+FIGURE_ELSEWHERE = "Cevaptaki bir rakam gösterilen bölümde geçmiyor, o yüzden göstermiyorum."
 MIN_QUOTE = 12  # shorter than this, a "quote" could be found in any passage
 
 
@@ -28,6 +34,7 @@ class DocAnswer:
 @dataclass(frozen=True)
 class NotCovered:
     reason: str = NOT_COVERED
+    said: str = ""  # what the model wanted to answer, kept for the evaluation report
 
 
 def schema(passages: int) -> dict[str, Any]:
@@ -69,6 +76,10 @@ def _plain(text: str) -> str:
     return " ".join(fold(text).split()).strip(" .\"'")
 
 
+def figures(text: str) -> set[str]:
+    return set(re.findall(r"\d+(?:[.,]\d+)*", text))
+
+
 def answer(question: str, found: Sequence[Chunk], model: TextModel) -> DocAnswer | NotCovered:
     if not found:
         return NotCovered()
@@ -83,8 +94,9 @@ def answer(question: str, found: Sequence[Chunk], model: TextModel) -> DocAnswer
         return NotCovered()
     if source is None or not text or len(_plain(quote)) < MIN_QUOTE:
         return NotCovered()
+    said = f"{source.doc} / {source.section}: {text} «{quote}»"
     if _plain(quote) not in _plain(source.text):
-        return NotCovered(
-            "Cevabı belgelerdeki bir cümleyle doğrulayamadım, o yüzden göstermiyorum."
-        )
+        return NotCovered(NOT_PROVEN, said)
+    if not figures(text) <= figures(source.text):
+        return NotCovered(FIGURE_ELSEWHERE, said)
     return DocAnswer(text, quote, source)

@@ -1,6 +1,6 @@
 """aurora ask "soru" answers a question about the demo company; ask-eval measures it.
 
-brief lists what needs attention today, without a model.
+brief lists what needs attention today, without a model. log shows what was asked from the page.
 
 read and eval belong to the invoice reader.
 """
@@ -15,6 +15,7 @@ from aurora import brief as morning
 from aurora import demo
 from aurora import eval as evaluation
 from aurora.ask import evaluate as ask_evaluation
+from aurora.ask import journal
 from aurora.ask.assistant import Refusal, as_text, ask
 from aurora.ask.query import open_read_only
 from aurora.invoice.reader import UnreadableInvoice, read_invoice
@@ -87,6 +88,7 @@ def _eval(args: argparse.Namespace) -> int:
 
 
 DEMO_DB = Path(".aurora/demo.sqlite3")
+JOURNAL = Path(".aurora/questions.jsonl")
 
 
 def _demo_db(path: Path) -> Path:
@@ -151,12 +153,18 @@ def _brief(args: argparse.Namespace) -> int:
     return 0
 
 
+def _log(args: argparse.Namespace) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    print(journal.summary(journal.read(args.file)))
+    return 0
+
+
 def _serve(args: argparse.Namespace) -> int:
     import uvicorn
 
     from aurora.web import create_app
 
-    app = create_app(OllamaModel(model=args.model), _demo_db(args.db), demo.TODAY)
+    app = create_app(OllamaModel(model=args.model), _demo_db(args.db), demo.TODAY, args.journal)
     print(f"Open http://localhost:{args.port} in your browser. Ctrl+C stops it.", file=sys.stderr)
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
     return 0
@@ -206,10 +214,17 @@ def main(argv: list[str] | None = None) -> int:
     summary.add_argument("--sql", action="store_true", help="also print the query behind each")
     summary.set_defaults(run=_brief)
 
+    log = commands.add_parser("log", help="what was asked from the page, and how it went")
+    log.add_argument("file", type=Path, nargs="?", default=JOURNAL)
+    log.set_defaults(run=_log)
+
     serve = commands.add_parser("serve", help="open the page where you can ask questions")
     serve.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
     serve.add_argument("--db", type=Path, default=DEMO_DB, help="where the demo database lives")
     serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument(
+        "--journal", type=Path, default=JOURNAL, help="where each question asked is written"
+    )
     serve.set_defaults(run=_serve)
 
     args = parser.parse_args(argv)

@@ -1,7 +1,8 @@
 """One page, one endpoint. The page asks; the endpoint answers with the proof attached."""
 
 import time
-from datetime import date
+from collections.abc import Callable
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -9,7 +10,8 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from aurora.ask.assistant import Refusal, ask, number
+from aurora.ask import journal as journal_file
+from aurora.ask.assistant import Refusal, ask_traced, number
 from aurora.ask.describe import day_text, describe
 from aurora.ask.query import open_read_only
 from aurora.brief import brief
@@ -22,7 +24,14 @@ class Asked(BaseModel):
     question: str = Field(min_length=1, max_length=300)
 
 
-def create_app(model: TextModel, db_path: Path, today: date) -> FastAPI:
+def create_app(
+    model: TextModel,
+    db_path: Path,
+    today: date,
+    journal: Path | None = None,
+    now: Callable[[], datetime] = datetime.now,
+) -> FastAPI:
+    """`journal`: a file that gets one line per question. Left out, nothing is written."""
     app = FastAPI(title="Aurora Asistan", docs_url=None, redoc_url=None)
 
     @app.get("/", response_class=HTMLResponse)
@@ -35,12 +44,15 @@ def create_app(model: TextModel, db_path: Path, today: date) -> FastAPI:
         # A connection per request: SQLite connections do not cross threads, and opening is cheap.
         db = open_read_only(db_path)
         try:
-            got = ask(asked.question.strip(), model, db, today)
+            got, trace = ask_traced(asked.question.strip(), model, db, today)
         except ModelError as error:
             return {"kind": "error", "message": f"Modele ulaşılamadı. {error}"}
         finally:
             db.close()
-        seconds = round(time.perf_counter() - started, 1)
+        elapsed = time.perf_counter() - started
+        if journal is not None:
+            journal_file.write(journal, trace, elapsed, str(getattr(model, "model", "?")), now())
+        seconds = round(elapsed, 1)
         if isinstance(got, Refusal):
             return {"kind": "refusal", "reason": got.reason, "seconds": seconds}
         said = describe(got, today)

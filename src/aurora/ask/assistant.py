@@ -3,13 +3,18 @@
 import sqlite3
 from dataclasses import dataclass
 from datetime import date
+from typing import Literal
 
 from aurora.ask.linking import asks_to_change, mentions, not_recorded, refers_back
 from aurora.ask.mend import mend
-from aurora.ask.plan import PlanError
+from aurora.ask.plan import Plan, PlanError
 from aurora.ask.planner import NoPlan, make_plan
 from aurora.ask.query import Answer, run_plan
 from aurora.llm import TextModel
+
+Ended = Literal[
+    "asks_to_change", "refers_back", "not_recorded", "no_plan", "plan_error", "answered"
+]
 
 
 @dataclass(frozen=True)
@@ -17,25 +22,51 @@ class Refusal:
     reason: str
 
 
-def ask(question: str, model: TextModel, db: sqlite3.Connection, today: date) -> Answer | Refusal:
+@dataclass(frozen=True)
+class Trace:
+    """Where a question went. `picked` is the model's plan, `ran` is the plan after mending."""
+
+    question: str
+    ended: Ended
+    picked: Plan | None = None
+    ran: Plan | None = None
+    rows: int | None = None
+    reason: str | None = None
+
+
+def ask_traced(
+    question: str, model: TextModel, db: sqlite3.Connection, today: date
+) -> tuple[Answer | Refusal, Trace]:
+    def refuse(ended: Ended, reason: str, picked: Plan | None = None) -> tuple[Refusal, Trace]:
+        return Refusal(reason), Trace(question, ended, picked, reason=reason)
+
     if asks_to_change(question):
-        return Refusal("Ben veriyi yalnızca okuyabilirim. Kayıt ekleyemem, değiştiremem, silemem.")
+        return refuse(
+            "asks_to_change",
+            "Ben veriyi yalnızca okuyabilirim. Kayıt ekleyemem, değiştiremem, silemem.",
+        )
     if refers_back(question):
-        return Refusal(
+        return refuse(
+            "refers_back",
             "Önceki cevabı hatırlamıyorum, her soruyu tek başına okuyorum."
-            " Neyi kastettiğini sorunun içine yazarsan bakarım."
+            " Neyi kastettiğini sorunun içine yazarsan bakarım.",
         )
     missing = not_recorded(question)
     if missing is not None:
-        return Refusal(missing)
+        return refuse("not_recorded", missing)
     known = mentions(db, question)
     plan = make_plan(question, model, today, known)
     if isinstance(plan, NoPlan):
-        return Refusal(plan.reason)
+        return refuse("no_plan", plan.reason)
     try:
-        return run_plan(db, mend(db, plan, question, known), today)
+        answer = run_plan(db, mend(db, plan, question, known), today)
     except PlanError as error:
-        return Refusal(str(error))
+        return refuse("plan_error", str(error), plan)
+    return answer, Trace(question, "answered", plan, answer.plan, len(answer.rows))
+
+
+def ask(question: str, model: TextModel, db: sqlite3.Connection, today: date) -> Answer | Refusal:
+    return ask_traced(question, model, db, today)[0]
 
 
 def number(value: object, unit: str) -> str:

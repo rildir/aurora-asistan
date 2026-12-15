@@ -82,7 +82,12 @@ From the terminal:
 aurora ask "Bu ay hangi mağaza en çok ciro yaptı?"
 aurora ask-eval
 aurora brief
+aurora log
 ```
+
+`aurora log` shows what was asked from the page: what got answered, what was refused and why,
+and where the code had to correct the plan the model picked. The file stays on your machine, in
+`.aurora/questions.jsonl`.
 
 The tests need no model:
 
@@ -96,7 +101,8 @@ pytest
 - [x] Plans, the query builder and its checks
 - [x] Two question sets and a command that measures the assistant
 - [x] A page to ask from
-- [ ] Questions written by other people
+- [x] A journal of every question asked from the page
+- [ ] Questions written by other people, taken from that journal
 - [x] A morning summary: low stock, overdue invoices, price jumps, invoices that do not add up
 - [x] The summary on the page, as the slip printed when the day opens
 - [ ] Follow-up questions ("bunların toplamı?"). For now it says it has no memory of the last answer

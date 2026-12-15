@@ -1,7 +1,7 @@
 """Ask a question, get an answer with its proof, or a plain reason why not."""
 
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import Literal
 
@@ -10,10 +10,17 @@ from aurora.ask.mend import mend
 from aurora.ask.plan import Plan, PlanError
 from aurora.ask.planner import NoPlan, make_plan
 from aurora.ask.query import Answer, run_plan
+from aurora.ask.verify import answers_it, calculation_text
 from aurora.llm import TextModel
 
 Ended = Literal[
-    "asks_to_change", "refers_back", "not_recorded", "no_plan", "plan_error", "answered"
+    "asks_to_change",
+    "refers_back",
+    "not_recorded",
+    "no_plan",
+    "plan_error",
+    "not_what_was_asked",
+    "answered",
 ]
 
 
@@ -34,9 +41,27 @@ class Trace:
     reason: str | None = None
 
 
-def ask_traced(
-    question: str, model: TextModel, db: sqlite3.Connection, today: date
+def second_look(
+    answer: Answer, trace: Trace, checker: TextModel, today: date
 ) -> tuple[Answer | Refusal, Trace]:
+    """Let a second model say whether the calculation is what the question asked for."""
+    if answers_it(trace.question, answer, checker, today):
+        return answer, trace
+    reason = "Bunu tam karşılayan bir hesabım yok. En yakını şuydu: " + calculation_text(
+        answer, today
+    )
+    return Refusal(reason), replace(trace, ended="not_what_was_asked", reason=reason)
+
+
+def ask_traced(
+    question: str,
+    model: TextModel,
+    db: sqlite3.Connection,
+    today: date,
+    checker: TextModel | None = None,
+) -> tuple[Answer | Refusal, Trace]:
+    """`checker`: a second, usually larger model that looks at the finished calculation."""
+
     def refuse(ended: Ended, reason: str, picked: Plan | None = None) -> tuple[Refusal, Trace]:
         return Refusal(reason), Trace(question, ended, picked, reason=reason)
 
@@ -62,11 +87,18 @@ def ask_traced(
         answer = run_plan(db, mend(db, plan, question, known), today)
     except PlanError as error:
         return refuse("plan_error", str(error), plan)
-    return answer, Trace(question, "answered", plan, answer.plan, len(answer.rows))
+    trace = Trace(question, "answered", plan, answer.plan, len(answer.rows))
+    return (answer, trace) if checker is None else second_look(answer, trace, checker, today)
 
 
-def ask(question: str, model: TextModel, db: sqlite3.Connection, today: date) -> Answer | Refusal:
-    return ask_traced(question, model, db, today)[0]
+def ask(
+    question: str,
+    model: TextModel,
+    db: sqlite3.Connection,
+    today: date,
+    checker: TextModel | None = None,
+) -> Answer | Refusal:
+    return ask_traced(question, model, db, today, checker)[0]
 
 
 def number(value: object, unit: str) -> str:

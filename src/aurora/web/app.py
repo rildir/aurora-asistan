@@ -29,6 +29,7 @@ def create_app(
     db_path: Path,
     today: date,
     journal: Path | None = None,
+    checker: TextModel | None = None,
     now: Callable[[], datetime] = datetime.now,
 ) -> FastAPI:
     """`journal`: a file that gets one line per question. Left out, nothing is written."""
@@ -44,7 +45,7 @@ def create_app(
         # A connection per request: SQLite connections do not cross threads, and opening is cheap.
         db = open_read_only(db_path)
         try:
-            got, trace = ask_traced(asked.question.strip(), model, db, today)
+            got, trace = ask_traced(asked.question.strip(), model, db, today, checker)
         except ModelError as error:
             return {"kind": "error", "message": f"Modele ulaşılamadı. {error}"}
         finally:

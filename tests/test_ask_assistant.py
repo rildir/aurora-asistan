@@ -533,3 +533,78 @@ def test_a_refusal_in_the_report_shows_what_the_model_picked(db: sqlite3.Connect
     (result,) = run([question], Says(said), db, TODAY)
     assert result.outcome == "refused"
     assert '← {"metric":"ciro","filters":[{"dimension":"sube","value":"Ankara"}]}' in result.note
+
+
+class Checks:
+    """A second model that only says yes or no."""
+
+    def __init__(self, verdict: str) -> None:
+        self.verdict = verdict
+        self.prompts: list[str] = []
+
+    def answer_json(self, prompt: str, schema: dict[str, Any]) -> str:
+        self.prompts.append(prompt)
+        return self.verdict
+
+
+def test_the_second_model_is_shown_the_question_and_what_was_calculated(
+    db: sqlite3.Connection,
+) -> None:
+    checker = Checks('{"verdict": "evet"}')
+    said = answer(filters=[{"dimension": "segment", "value": "toptan"}], period="bu_yil")
+    got = ask("Toptan müşterilerden bu yıl ne kadar ciro?", Says(said), db, TODAY, checker)
+    assert not isinstance(got, Refusal)
+    (prompt,) = checker.prompts
+    assert prompt.endswith(
+        "Soru: Toptan müşterilerden bu yıl ne kadar ciro?\n"
+        "Hesap: Satış cirosu (Tamamlanan satış siparişlerinin tutarı. Mağaza satışları, mekanlar"
+        " dahil değil.) Dönem: 1 Ocak 2026 - 13 Aralık 2026. Müşteri segmenti: toptan."
+        " Tek bir toplam.\nCevap:"
+    )
+
+
+@pytest.mark.parametrize("verdict", ['{"verdict": "hayir"}', "not json", '{"verdict": 1}'])
+def test_anything_but_a_clear_yes_turns_the_answer_into_a_refusal(
+    verdict: str, db: sqlite3.Connection
+) -> None:
+    got = ask("tutarsızlık olan ciro var mı", Says(answer()), db, TODAY, Checks(verdict))
+    assert isinstance(got, Refusal)
+    assert got.reason.startswith("Bunu tam karşılayan bir hesabım yok. En yakını şuydu: Satış")
+
+
+def test_the_second_model_is_not_asked_about_what_was_already_refused(
+    db: sqlite3.Connection,
+) -> None:
+    checker = Checks('{"verdict": "evet"}')
+    assert isinstance(ask("Hava nasıl?", Says(answer(metric="yok")), db, TODAY, checker), Refusal)
+    assert isinstance(ask("En kârlı ürün hangisi?", Says(answer()), db, TODAY, checker), Refusal)
+    assert checker.prompts == []
+
+
+def test_measuring_with_a_checker_plans_everything_before_any_check(
+    db: sqlite3.Connection,
+) -> None:
+    calls: list[str] = []
+
+    class Plans:
+        def answer_json(self, prompt: str, schema: dict[str, Any]) -> str:
+            calls.append("plan")
+            return answer()
+
+    class Looks:
+        def answer_json(self, prompt: str, schema: dict[str, Any]) -> str:
+            calls.append("check")
+            return (
+                '{"verdict": "hayir"}'
+                if "tutarsızlık" in prompt.rsplit("Soru:", 1)[1]
+                else ('{"verdict": "evet"}')
+            )
+
+    questions = [
+        Question("Toplam ciro ne kadar?", Plan(metric="ciro")),
+        Question("tutarsızlık olan ciro var mı", None),
+        Question("Toplam ciromuz nedir?", Plan(metric="ciro")),
+    ]
+    results = list(run(questions, Plans(), db, TODAY, checker=Looks()))
+    assert calls == ["plan"] * 3 + ["check"] * 3
+    assert [result.outcome for result in results] == ["right", "rightly_refused", "right"]

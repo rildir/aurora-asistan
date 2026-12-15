@@ -109,3 +109,18 @@ def test_the_log_command_reads_the_file(
     asked(db_path, file, "Toplam ciro?")
     assert main(["log", str(file)]) == 0
     assert "1 soru" in capsys.readouterr().out
+
+
+def test_a_refusal_by_the_second_model_is_its_own_kind(db_path: Path, tmp_path: Path) -> None:
+    class No:
+        def answer_json(self, prompt: str, schema: dict[str, Any]) -> str:
+            return '{"verdict": "hayir"}'
+
+    file = tmp_path / "questions.jsonl"
+    app = create_app(Says(), db_path, TODAY, file, No(), now=lambda: NOW)
+    body = TestClient(app).post("/api/ask", json={"question": "tutarsız ciro var mı"}).json()
+    assert body["kind"] == "refusal"
+    (entry,) = journal.read(file)
+    assert entry["ended"] == "not_what_was_asked"
+    assert entry["picked"] == entry["ran"]
+    assert "ikinci model" in journal.summary([entry])

@@ -98,13 +98,17 @@ def _demo_db(path: Path) -> Path:
     return path
 
 
+def _checker(args: argparse.Namespace) -> OllamaModel | None:
+    return OllamaModel(model=args.checker) if args.checker else None
+
+
 def _ask(args: argparse.Namespace) -> int:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     db = open_read_only(_demo_db(args.db))
     model = OllamaModel(model=args.model)
     started = time.perf_counter()
     try:
-        got = ask(args.question, model, db, demo.TODAY)
+        got = ask(args.question, model, db, demo.TODAY, _checker(args))
     except ModelError as error:
         print(error, file=sys.stderr)
         return 2
@@ -122,7 +126,11 @@ def _ask_eval(args: argparse.Namespace) -> int:
     model = OllamaModel(model=args.model)
     results = []
     try:
-        for result in ask_evaluation.run(questions, model, db, demo.TODAY, pause=args.pause):
+        if args.checker:
+            print(f"Planning all {len(questions)} questions first ...", file=sys.stderr)
+        for result in ask_evaluation.run(
+            questions, model, db, demo.TODAY, pause=args.pause, checker=_checker(args)
+        ):
             results.append(result)
             print(
                 f"[{len(results)}/{len(questions)}] {result.outcome}, {result.seconds:.1f} s:"
@@ -132,7 +140,8 @@ def _ask_eval(args: argparse.Namespace) -> int:
     except ModelError as error:
         print(error, file=sys.stderr)
         return 2
-    text = ask_evaluation.report(results, model.model)
+    name = model.model + (f", checked by {args.checker}" if args.checker else "")
+    text = ask_evaluation.report(results, name)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text, encoding="utf-8")
@@ -164,7 +173,9 @@ def _serve(args: argparse.Namespace) -> int:
 
     from aurora.web import create_app
 
-    app = create_app(OllamaModel(model=args.model), _demo_db(args.db), demo.TODAY, args.journal)
+    app = create_app(
+        OllamaModel(model=args.model), _demo_db(args.db), demo.TODAY, args.journal, _checker(args)
+    )
     print(f"Open http://localhost:{args.port} in your browser. Ctrl+C stops it.", file=sys.stderr)
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
     return 0
@@ -226,6 +237,12 @@ def main(argv: list[str] | None = None) -> int:
         "--journal", type=Path, default=JOURNAL, help="where each question asked is written"
     )
     serve.set_defaults(run=_serve)
+
+    for command in (question, ask_measure, serve):
+        command.add_argument(
+            "--checker",
+            help="a second, larger model that says whether the calculation answers the question",
+        )
 
     args = parser.parse_args(argv)
     return int(args.run(args))

@@ -16,7 +16,7 @@ from datetime import date
 from pathlib import Path
 from typing import Literal
 
-from aurora.ask.assistant import Refusal, ask_traced
+from aurora.ask.assistant import Refusal, Trace, ask_traced, second_look
 from aurora.ask.plan import Plan
 from aurora.ask.query import Answer, run_plan
 from aurora.llm import TextModel
@@ -65,11 +65,28 @@ def run(
     today: date,
     pause: float = 0.0,
     clock: Callable[[], float] = time.perf_counter,
+    checker: TextModel | None = None,
 ) -> Iterator[Result]:
-    for question in questions:
+    """With a `checker`, every question is planned first and the checks come after.
+
+    Two models rarely fit in memory together. Going back and forth for each question would
+    mostly measure how long a model takes to load.
+    """
+    planned: list[tuple[Answer | Refusal, Trace, float]] = []
+    if checker is not None:
+        for question in questions:
+            started = clock()
+            planned.append((*ask_traced(question.text, model, db, today), clock() - started))
+    for index, question in enumerate(questions):
         started = clock()
-        got, trace = ask_traced(question.text, model, db, today)
-        seconds = clock() - started
+        if checker is None:
+            got, trace = ask_traced(question.text, model, db, today)
+            seconds = clock() - started
+        else:
+            got, trace, seconds = planned[index]
+            if not isinstance(got, Refusal):
+                got, trace = second_look(got, trace, checker, today)
+                seconds += clock() - started
         outcome: Outcome
         if question.plan is None:
             refused = isinstance(got, Refusal)

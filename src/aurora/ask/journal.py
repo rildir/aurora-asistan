@@ -17,6 +17,7 @@ ENDINGS = {
     "answered": "cevaplandı",
     "no_plan": "model listede karşılığını bulamadı",
     "plan_error": "plan çalıştırılamadı",
+    "not_what_was_asked": "ikinci model, hesabın soruyu karşılamadığını söyledi",
     "not_recorded": "kayıtlarda olmayan bir şey soruldu",
     "refers_back": "önceki cevaba gönderme yapıldı",
     "asks_to_change": "veriyi değiştirmek istedi",

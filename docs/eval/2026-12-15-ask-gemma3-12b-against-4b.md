@@ -44,8 +44,10 @@ measure, the customer count, which cannot be ranked by customer. So the main set
 
 Two changes follow. A customer ranking on a measure that has no customers now becomes revenue per
 customer, for those two measures only. And the report now shows the plan the model picked when a
-question is refused after the model answered, so next time there is no guessing. Neither change
-has been measured on a model yet.
+question is refused after the model answered, so next time there is no guessing. Measured the same afternoon on `gemma3:4b`: the question is answered again and the main set is
+back at 46 of 47, with nothing else moved. The one still wrong is "Ambalaj kategorisinde bu yıl kaç
+adet ürün satıldı?", split by product where one total was asked. The larger model was not run
+again.
 
 ## What to do with this
 

@@ -28,12 +28,14 @@ Two models on a laptop with a 6 GB GPU. The larger one does not fit on the card.
 
 | | gemma3:4b | gemma3:12b |
 | --- | --- | --- |
-| My main set, answered right | 45 of 47 | 44 of 47 |
+| My main set, answered right | 46 of 47 | 44 of 47 |
 | My second set, answered right | 25 of 25 | 25 of 25 |
 | Typed by a user, answered right | 11 of 12 | 9 of 12 |
 | Questions with no answer in the data, refused | 8 of 10 | 10 of 10 |
 | Wrong with no warning, all sets | 4 | 5 |
 | Seconds per question | 1.5 | 20 |
+
+The small model's main set is from a run after one more fix, the larger model was not run again.
 
 Read these with care. I wrote the first two sets and tuned the system against all of them. The
 ten questions with no answer include three a person typed without looking at what the system can

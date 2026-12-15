@@ -2,6 +2,8 @@
 
 brief lists what needs attention today, without a model. log shows what was asked from the page.
 
+docs-ask answers from the house rules; docs-eval measures the search and the answers.
+
 read and eval belong to the invoice reader.
 """
 
@@ -18,8 +20,12 @@ from aurora.ask import evaluate as ask_evaluation
 from aurora.ask import journal
 from aurora.ask.assistant import Refusal, as_text, ask
 from aurora.ask.query import open_read_only
+from aurora.docs import evaluate as docs_evaluation
+from aurora.docs.answer import DocAnswer, answer
+from aurora.docs.chunks import load as load_docs
+from aurora.docs.search import Vectors, search
 from aurora.invoice.reader import UnreadableInvoice, read_invoice
-from aurora.llm import ModelError, OllamaModel
+from aurora.llm import ModelError, OllamaEmbedder, OllamaModel
 
 
 def _read(args: argparse.Namespace) -> int:
@@ -162,6 +168,65 @@ def _brief(args: argparse.Namespace) -> int:
     return 0
 
 
+DOCS = Path("samples/docs")
+VECTORS = Path(".aurora/doc-vectors.json")
+
+
+def _vectors(args: argparse.Namespace) -> Vectors | None:
+    if args.search == "words":
+        return None
+    return Vectors(OllamaEmbedder(model=args.embedder), VECTORS)
+
+
+def _docs_ask(args: argparse.Namespace) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    chunks = load_docs(args.docs)
+    try:
+        found = search(chunks, args.question, args.search, _vectors(args))
+        got = answer(args.question, found, OllamaModel(model=args.model))
+    except ModelError as error:
+        print(error, file=sys.stderr)
+        return 2
+    if not isinstance(got, DocAnswer):
+        print(got.reason)
+        return 1
+    print(f'{got.text}\n\n"{got.quote}"\n{got.source.title} / {got.source.section}')
+    return 0
+
+
+def _docs_eval(args: argparse.Namespace) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    chunks = load_docs(args.docs)
+    questions = docs_evaluation.load_questions(args.questions)
+    try:
+        if args.search_only:
+            vectors = None if args.search == "words" else _vectors(args)
+            methods = ["words"] if vectors is None else ["words", "meaning", "both"]
+            text = docs_evaluation.search_report(questions, chunks, methods, vectors)  # type: ignore[arg-type]
+        else:
+            model = OllamaModel(model=args.model)
+            results = []
+            for result in docs_evaluation.run(
+                questions, chunks, model, args.search, _vectors(args)
+            ):
+                results.append(result)
+                print(
+                    f"[{len(results)}/{len(questions)}] {result.outcome}, {result.seconds:.1f} s:"
+                    f" {result.question}",
+                    file=sys.stderr,
+                )
+            text = docs_evaluation.report(results, model.model, args.search)
+    except ModelError as error:
+        print(error, file=sys.stderr)
+        return 2
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text, encoding="utf-8")
+        print(f"Written to {args.out}", file=sys.stderr)
+    print(text)
+    return 0
+
+
 def _log(args: argparse.Namespace) -> int:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     print(journal.summary(journal.read(args.file)))
@@ -237,6 +302,29 @@ def main(argv: list[str] | None = None) -> int:
         "--journal", type=Path, default=JOURNAL, help="where each question asked is written"
     )
     serve.set_defaults(run=_serve)
+
+    docs_question = commands.add_parser("docs-ask", help="ask the house rules a question")
+    docs_question.add_argument("question")
+    docs_question.set_defaults(run=_docs_ask)
+    docs_measure = commands.add_parser("docs-eval", help="measure the search and the answers")
+    docs_measure.add_argument(
+        "questions", type=Path, nargs="?", default=Path("samples/doc-questions.json")
+    )
+    docs_measure.add_argument(
+        "--search-only", action="store_true", help="only how well the passages are found, no model"
+    )
+    docs_measure.add_argument("--out", type=Path, help="also write the report to this file")
+    docs_measure.set_defaults(run=_docs_eval)
+    for command in (docs_question, docs_measure):
+        command.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
+        command.add_argument("--docs", type=Path, default=DOCS, help="folder of markdown files")
+        command.add_argument(
+            "--search",
+            choices=["words", "meaning", "both"],
+            default="both",
+            help="how passages are found; 'words' needs no embedding model",
+        )
+        command.add_argument("--embedder", help="Ollama embedding model (default: bge-m3)")
 
     for command in (question, ask_measure, serve):
         command.add_argument(

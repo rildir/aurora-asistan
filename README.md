@@ -69,12 +69,28 @@ It checks stock below the minimum, overdue invoices, purchase prices that rose 1
 days, and invoices that do not match their orders. `aurora brief --sql` prints the query behind
 each one.
 
+## Questions about documents
+
+Some questions are not about a number. "Toptancı aldığı malı kaç gün içinde geri verebilir?" is
+answered by a rule somebody wrote down. `aurora docs-ask` searches the house rules in
+[samples/docs](samples/docs) and answers from the passages it finds.
+
+The same idea as with the data: the model has to return the sentence it relied on, word for word,
+and code looks for that sentence in the passage. If it is not there, nothing is shown.
+
+Passages can be found by shared words, by meaning (embeddings), or by both. Search and answering
+are measured apart, so a wrong answer can be traced to the half that caused it. Searching by words
+alone puts the right passage first for 23 of 32 questions and in the top three for 27. The five it
+misses are the ones where the question and the rule use different words for the same thing, "zam"
+and "fiyat artışı". The other two ways and the answers are not measured yet.
+
 ## Try it
 
 You need Python 3.11 or newer and Ollama.
 
 ```
 ollama pull gemma3:4b
+ollama pull bge-m3
 pip install -e ".[dev]"
 aurora serve
 ```
@@ -88,6 +104,8 @@ aurora ask "Bu ay hangi mağaza en çok ciro yaptı?"
 aurora ask-eval
 aurora brief
 aurora log
+aurora docs-ask "Düğüne iki ay kala vazgeçen çift kaporasını geri alabilir mi?"
+aurora docs-eval --search-only
 ```
 
 `aurora log` shows what was asked from the page: what got answered, what was refused and why,
@@ -113,7 +131,9 @@ pytest
 - [ ] Follow-up questions ("bunların toplamı?"). For now it says it has no memory of the last answer
 - [x] A larger model, measured the same way
 - [x] The small model for the plan, the larger one only to say "this has no answer". Measured, not a clear gain
-- [ ] Questions about documents as well as data
+- [x] Questions about documents, with the quoted sentence checked in code
+- [ ] Search by meaning and the answers, measured
+- [ ] One box on the page for both kinds of question
 
 ## The invoice reader
 

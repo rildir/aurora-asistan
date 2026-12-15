@@ -41,6 +41,7 @@ def test_the_page_is_served(db_path: Path) -> None:
     response = client(db_path, plan()).get("/")
     assert response.status_code == 200
     assert "Şirkete bir soru sor" in response.text
+    assert 'fetch("/api/brief")' in response.text
 
 
 def test_an_answer_says_what_was_measured_and_carries_its_proof(db_path: Path) -> None:

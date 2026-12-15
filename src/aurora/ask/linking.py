@@ -147,6 +147,23 @@ def not_recorded(question: str) -> str | None:
     return None
 
 
+_THINGS = "siparis|musteri|urun|fatura|etkinlik|dugun|rezervasyon|sonuc|rakam|tutar|sube|magaza"
+_BACK = (
+    rf"(?<![a-z])(bu|su|o) ({_THINGS})(ler|lar)"
+    r"|(?<![a-z])(bunlar|sunlar|onlar)(in|i|a|dan|la)?(?![a-z])"
+    r"|(?<![a-z])(yukaridaki|az onceki|onceki cevap|demin)"
+)
+
+
+def refers_back(question: str) -> bool:
+    """'Bu siparişlerin hepsi...', 'bunların toplamı': a question about the previous answer.
+
+    Each question is read on its own, there is no memory of the last one. Without this the model
+    answers about all orders, which looks like an answer about "these" ones.
+    """
+    return re.search(_BACK, fold(question)) is not None
+
+
 _WRITE_STEMS = ("sil", "guncelle", "degistir", "duzelt", "kaydet", "ekle", "olustur", "kaldir")
 _REQUEST_ENDINGS = (
     "",

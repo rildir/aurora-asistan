@@ -41,7 +41,8 @@ nearest measure instead of saying so. That is the open problem, and the notes on
 things worse.
 
 One of those four asked how many customers bought this month and got the number of orders. The
-list has a measure for that now. It has not been measured again since.
+list has a measure for that now. Measured again the next morning, it answers that one. The other three still come back with a
+confident number ([notes](docs/eval/2026-12-15-ask-the-morning-after.md)).
 
 ## The morning summary
 
@@ -97,7 +98,8 @@ pytest
 - [x] A page to ask from
 - [ ] Questions written by other people
 - [x] A morning summary: low stock, overdue invoices, price jumps, invoices that do not add up
-- [ ] The summary on the page
+- [x] The summary on the page, as the slip printed when the day opens
+- [ ] Follow-up questions ("bunların toplamı?"). For now it says it has no memory of the last answer
 - [ ] A larger model, measured the same way
 - [ ] Questions about documents as well as data
 

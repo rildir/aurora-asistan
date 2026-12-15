@@ -9,7 +9,7 @@ import pytest
 from aurora.ask import DIMENSIONS, METRICS, Plan, run_plan
 from aurora.ask.assistant import Refusal, as_text, ask
 from aurora.ask.evaluate import Question, load_questions, report, run, same_rows
-from aurora.ask.linking import asks_to_change, mentions, not_recorded, period_in
+from aurora.ask.linking import asks_to_change, mentions, not_recorded, period_in, refers_back
 from aurora.ask.planner import NoPlan, make_plan, prompt_for
 from aurora.ask.query import open_read_only
 from aurora.demo import TODAY, build
@@ -477,3 +477,31 @@ def test_customers_are_counted_once_however_many_orders_they_placed(
     )
     assert 0 < got.rows[0][0] <= 80 < orders.rows[0][0]
     assert "count(DISTINCT c.id)" in got.sql
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "bu siparişlerin her biri farklı müşterilerden miydi?",
+        "Bunların toplamı ne kadar?",
+        "o müşteriler hangi şehirde",
+        "yukarıdaki ürünlerin stoğu ne kadar",
+        "Az önceki listeyi şubelere göre böl",
+    ],
+)
+def test_a_question_about_the_previous_answer_is_not_answered(
+    question: str, db: sqlite3.Connection
+) -> None:
+    model = Says(answer())
+    got = ask(question, model, db, TODAY)
+    assert isinstance(got, Refusal)
+    assert "Önceki cevabı hatırlamıyorum" in got.reason
+    assert model.prompts == []
+
+
+def test_no_question_that_has_an_answer_is_mistaken_for_one_about_the_previous_answer() -> None:
+    for name in ("questions.json", "questions-heldout.json", "questions-user.json"):
+        for question in load_questions(QUESTIONS.with_name(name)):
+            assert not refers_back(question.text), question.text
+    assert not refers_back("Bu ay onlarca sipariş iptal oldu mu, kaç tane?")
+    assert not refers_back("Bu yıl o şubede kaç sipariş var?")

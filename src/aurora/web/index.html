@@ -96,6 +96,22 @@
   .how:focus-visible { outline-color: var(--ink); }
   pre { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 12px/1.5 var(--print); color: var(--faded); }
 
+  /* The slip printed when the till opens: what to look at today. */
+  .slip.day { width: min(100%, 470px); }
+  .finding { border-top: 1.5px dashed rgba(23, 19, 10, .55); }
+  .finding > button {
+    display: flex; gap: 12px; align-items: baseline; width: 100%; border: 0; background: none;
+    padding: 12px 0; text-align: left; font: 700 17px/1.3 var(--display); letter-spacing: -0.01em;
+  }
+  .finding > button:focus-visible { outline-color: var(--ink); }
+  .finding > button span:first-child { flex: 1; }
+  .finding .mark { font: 700 17px var(--print); }
+  .finding ol { padding-bottom: 14px; }
+  .finding li b { display: block; font-weight: 700; }
+  .finding li span { color: var(--faded); font-size: 13.5px; }
+  .finding li.more { color: var(--faded); }
+  .finding pre { margin: 0 0 14px; }
+
   .slip.void .measure { color: var(--void); }
   .slip.void .reason { margin: 0; font-size: 15px; }
   .slip.waiting .measure::after { content: ""; display: inline-block; width: .55em; height: .9em; margin-left: 6px; background: var(--ink); vertical-align: -0.08em; animation: blink 1s steps(2, jump-none) infinite; }
@@ -192,6 +208,56 @@ function fillAnswer(slip, question, data) {
   slip.append(how, proof);
 }
 
+function daySlip(data) {
+  const slip = el("article", "slip day printing");
+  slip.append(el("p", "asked", "Gün başı fişi, " + data.day), el("hr", "cut"));
+  if (data.findings.length === 0) {
+    slip.append(el("p", "measure", "Bugün sakin"), el("p", "meaning", "Dikkat isteyen bir şey görünmüyor."));
+    return slip;
+  }
+  slip.append(
+    el("p", "measure", "Bakılacak " + data.findings.length + " konu"),
+    el("p", "meaning", "Sormadan önce bilmek isteyeceklerin. Bunları model değil, sabit sorgular buldu."),
+  );
+  data.findings.forEach((finding) => {
+    const block = el("div", "finding");
+    const open = el("button");
+    open.type = "button";
+    open.setAttribute("aria-expanded", "false");
+    const mark = el("span", "mark", "+");
+    mark.setAttribute("aria-hidden", "true");
+    open.append(el("span", "", finding.title), mark);
+    const detail = el("div");
+    detail.hidden = true;
+    const list = el("ol");
+    finding.lines.forEach((text) => {
+      const cut = text.indexOf(": ");
+      const item = el("li", cut < 0 ? "more" : "");
+      if (cut < 0) item.textContent = text;
+      else item.append(el("b", "", text.slice(0, cut)), el("span", "", text.slice(cut + 2)));
+      list.append(item);
+    });
+    detail.append(list, el("pre", "", finding.sql));
+    open.addEventListener("click", () => {
+      detail.hidden = !detail.hidden;
+      open.setAttribute("aria-expanded", String(!detail.hidden));
+      mark.textContent = detail.hidden ? "+" : "−";
+    });
+    block.append(open, detail);
+    slip.append(block);
+  });
+  return slip;
+}
+
+async function openTheDay() {
+  try {
+    const response = await fetch("/api/brief");
+    if (response.ok) roll.append(daySlip(await response.json()));
+  } catch (error) {
+    // The page works without it; asking still does.
+  }
+}
+
 function fillVoid(slip, question, title, reason) {
   slip.classList.add("void");
   slip.replaceChildren(el("p", "asked", question), el("hr", "cut"), el("p", "measure", title), el("p", "reason", reason));
@@ -199,7 +265,7 @@ function fillVoid(slip, question, title, reason) {
 
 async function ask(question) {
   go.disabled = true;
-  [...roll.children].forEach((old) => old.classList.add("old"));
+  roll.querySelectorAll(".slip:not(.day)").forEach((old) => old.classList.add("old"));
   const slip = slipFor(question);
   roll.prepend(slip);
   try {
@@ -234,6 +300,7 @@ document.querySelectorAll(".tries button").forEach((button) => {
     ask(button.textContent);
   });
 });
+openTheDay();
 input.focus();
 </script>
 </body>

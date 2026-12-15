@@ -325,7 +325,10 @@ def main(argv: list[str] | None = None) -> int:
             help="how passages are found; 'words' needs no embedding model",
         )
         command.add_argument(
-            "--top", type=int, default=3, help="how many passages the model is shown"
+            "--top",
+            type=int,
+            default=1,
+            help="how many passages the model is shown; 1 gave no confident wrong answers",
         )
         command.add_argument("--embedder", help="Ollama embedding model (default: bge-m3)")
 

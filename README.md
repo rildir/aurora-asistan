@@ -87,9 +87,21 @@ answering are measured apart, so a wrong answer can be traced to the half that c
 | By meaning (bge-m3) | 31 of 32 | 32 of 32 |
 | Both, merged | 26 of 32 | 30 of 32 |
 
-Meaning alone beat the merge here, so it is the default. The answers are the weak half: in the
-first run `gemma3:4b` answered 23 of 32 right, and twice gave a wrong answer with a real quote
-under it. [The notes](docs/eval/2026-12-15-docs-first-run.md) say what was changed after that.
+Meaning alone beat the merge here, so it is the default.
+
+Answering, with the right passage found:
+
+| | gemma3:4b, best passage | gemma3:4b, best three | gemma3:12b, best three |
+| --- | --- | --- | --- |
+| Answered right | 26 of 32 | 28 of 32 | 30 of 32 |
+| Confident wrong answers, all 38 questions | 0 | 2 | 0 |
+| Seconds per question | 4 | 2 | 15 |
+
+Showing the small model only the best passage costs two answers and removes every confident
+wrong one, so that is the default. Most of what it still misses needs a step of reasoning: that
+sugar is food, or that two months falls between 90 and 30 days. The notes are in
+[docs/eval](docs/eval/2026-12-15-docs-second-run.md), including the check of mine that threw out
+four right answers in the run before.
 
 ## Try it
 
@@ -140,7 +152,7 @@ pytest
 - [x] The small model for the plan, the larger one only to say "this has no answer". Measured, not a clear gain
 - [x] Questions about documents, with the quoted sentence checked in code
 - [x] Search by words, by meaning and by both, measured
-- [ ] The answers, measured again after the first run's fixes
+- [x] The answers, measured again after the first run's fixes
 - [ ] One box on the page for both kinds of question
 
 ## The invoice reader

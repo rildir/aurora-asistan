@@ -9,6 +9,7 @@ A few things are planted on purpose, so the assistant has something real to find
 - three products end the year below their minimum stock,
 - one product's purchase price jumps 18% in November,
 - some invoices are long overdue,
+- three recent invoices do not match their orders,
 - venue bookings peak in summer.
 """
 
@@ -275,6 +276,23 @@ def build(path: Path, seed: int = SEED) -> None:
                     (venue, iso, kind, guests, _kurus(guests * per_guest * rng.uniform(0.9, 1.15))),
                 )
         day += timedelta(days=1)
+
+    # The mistakes a tired hand makes: the discount taken twice, a thousand lira too many, a line
+    # left out.
+    recent = [
+        (invoice_id, amount, smallest)
+        for invoice_id, amount, smallest in db.execute(
+            "SELECT i.id, i.amount_kurus, min(l.quantity * l.unit_price_kurus) FROM invoices i"
+            " JOIN sales_lines l ON l.order_id = i.order_id WHERE i.invoice_date >= ?"
+            " GROUP BY i.id HAVING count(*) > 1 ORDER BY i.id",
+            ((TODAY - timedelta(days=45)).isoformat(),),
+        )
+    ]
+    for (invoice_id, amount, smallest), mistake in zip(
+        rng.sample(recent, 3), range(3), strict=True
+    ):
+        wrong = (round(amount * 0.88), amount + 100_000, amount - smallest)[mistake]
+        db.execute("UPDATE invoices SET amount_kurus = ? WHERE id = ?", (wrong, invoice_id))
 
     db.commit()
     db.close()

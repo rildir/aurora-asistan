@@ -1,5 +1,7 @@
 """aurora ask "soru" answers a question about the demo company; ask-eval measures it.
 
+brief lists what needs attention today, without a model.
+
 read and eval belong to the invoice reader.
 """
 
@@ -9,6 +11,7 @@ import sys
 import time
 from pathlib import Path
 
+from aurora import brief as morning
 from aurora import demo
 from aurora import eval as evaluation
 from aurora.ask import evaluate as ask_evaluation
@@ -137,6 +140,17 @@ def _ask_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _brief(args: argparse.Namespace) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    db = open_read_only(_demo_db(args.db))
+    findings = morning.brief(db, demo.TODAY)
+    print(morning.as_text(findings, demo.TODAY))
+    if args.sql:
+        for finding in findings:
+            print(f"\n{finding.title}\n  {finding.sql}")
+    return 0
+
+
 def _serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -186,6 +200,11 @@ def main(argv: list[str] | None = None) -> int:
     ask_measure.add_argument("--pause", type=float, default=0.5, help="seconds to rest in between")
     ask_measure.add_argument("--out", type=Path, help="also write the report to this file")
     ask_measure.set_defaults(run=_ask_eval)
+
+    summary = commands.add_parser("brief", help="what needs attention today, no model involved")
+    summary.add_argument("--db", type=Path, default=DEMO_DB, help="where the demo database lives")
+    summary.add_argument("--sql", action="store_true", help="also print the query behind each")
+    summary.set_defaults(run=_brief)
 
     serve = commands.add_parser("serve", help="open the page where you can ask questions")
     serve.add_argument("--model", help="Ollama model name (default: gemma3:4b)")

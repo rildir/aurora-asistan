@@ -30,14 +30,14 @@ class Description:
     filters: tuple[tuple[str, str], ...]
 
 
-def _day(day: date) -> str:
+def day_text(day: date) -> str:
     return f"{day.day} {MONTHS[day.month - 1]} {day.year}"
 
 
 def period_text(answer: Answer, today: date) -> str:
     metric = METRICS[answer.plan.metric]
     if metric.date is None:
-        return f"Şu anki durum ({_day(today)})"
+        return f"Şu anki durum ({day_text(today)})"
     dates = answer.plan.period.dates(today)
     if dates is None:
         return "Tüm zamanlar"
@@ -45,7 +45,7 @@ def period_text(answer: Answer, today: date) -> str:
     if first.day == 1 and (first.year, first.month) == (last.year, last.month):
         whole = f"{MONTHS[first.month - 1]} {first.year}"
         return whole if last != today else f"{whole} ({first.day}-{last.day})"
-    return f"{_day(first)} - {_day(last)}"
+    return f"{day_text(first)} - {day_text(last)}"
 
 
 def describe(answer: Answer, today: date) -> Description:

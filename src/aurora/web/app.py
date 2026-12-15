@@ -10,8 +10,9 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from aurora.ask.assistant import Refusal, ask, number
-from aurora.ask.describe import describe
+from aurora.ask.describe import day_text, describe
 from aurora.ask.query import open_read_only
+from aurora.brief import brief
 from aurora.llm import ModelError, TextModel
 
 PAGE = Path(__file__).with_name("index.html")
@@ -61,6 +62,21 @@ def create_app(model: TextModel, db_path: Path, today: date) -> FastAPI:
             "sql": got.sql,
             "params": got.params,
             "seconds": seconds,
+        }
+
+    @app.get("/api/brief")
+    def morning() -> dict[str, Any]:
+        db = open_read_only(db_path)
+        try:
+            findings = brief(db, today)
+        finally:
+            db.close()
+        return {
+            "day": day_text(today),
+            "findings": [
+                {"kind": f.kind, "title": f.title, "lines": list(f.lines), "sql": f.sql}
+                for f in findings
+            ],
         }
 
     return app

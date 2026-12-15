@@ -99,3 +99,15 @@ def test_a_model_that_is_down_is_an_error_the_page_can_show(db_path: Path) -> No
 def test_an_empty_or_huge_question_is_rejected(db_path: Path, question: str) -> None:
     response = client(db_path, plan()).post("/api/ask", json={"question": question})
     assert response.status_code == 422
+
+
+def test_the_morning_summary_needs_no_model(db_path: Path) -> None:
+    body = client(db_path, ModelError("the model is not running")).get("/api/brief").json()
+    assert body["day"] == "13 Aralık 2026"
+    assert [finding["kind"] for finding in body["findings"]] == [
+        "low_stock",
+        "overdue",
+        "price_jump",
+        "invoice_mismatch",
+    ]
+    assert all(finding["sql"].startswith("SELECT") for finding in body["findings"])

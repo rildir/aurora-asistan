@@ -45,7 +45,9 @@ def test_stock_never_goes_below_zero(db: sqlite3.Connection) -> None:
         assert running[product_id] >= 0
 
 
-def test_an_invoice_is_the_sum_of_its_order_lines(db: sqlite3.Connection) -> None:
+def test_an_invoice_is_the_sum_of_its_order_lines_except_the_three_planted(
+    db: sqlite3.Connection,
+) -> None:
     assert (
         one(
             db,
@@ -53,8 +55,9 @@ def test_an_invoice_is_the_sum_of_its_order_lines(db: sqlite3.Connection) -> Non
             " (SELECT sum(quantity * unit_price_kurus)"
             " FROM sales_lines l WHERE l.order_id = i.order_id)",
         )
-        == 0
+        == 3
     )
+    assert one(db, "SELECT count(*) FROM invoices WHERE amount_kurus <= 0") == 0
     assert (
         one(
             db,

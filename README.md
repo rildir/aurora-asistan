@@ -15,7 +15,7 @@ invent a table, join the wrong way and return a number that looks fine.
 
 1. Code looks up what it can know for sure. The period ("bu ay", "kasım") and any stored value
    the question names ("Bursa mağazası", "düğün") are read by lookup.
-2. The model picks a plan from a fixed list. One measure out of 12, and how to slice it.
+2. The model picks a plan from a fixed list. One measure out of 13, and how to slice it.
 3. Code checks the plan against that list and mends what the lookup proves wrong.
 4. Code builds one read-only SELECT and runs it.
 5. The answer says what it measured, for which period and filter, and shows the query.
@@ -26,20 +26,42 @@ If a question is outside the list, or asks to change data, it says so and answer
 
 `gemma3:4b` on a laptop GPU, about 1 second per question.
 
-| | My main set | My second set |
-| --- | --- | --- |
-| Answered right | 43 of 47 | 25 of 25 |
-| Wrong with no warning | 1 | 0 |
-| Refused though it could answer | 3 | 0 |
-| Refused when it should | 4 of 4 | 3 of 3 |
+| | Typed by a user | My main set | My second set |
+| --- | --- | --- | --- |
+| Answered right | 11 of 12 | 46 of 47 | 25 of 25 |
+| Wrong with no warning | 1 | 1 | 0 |
+| Refused though it could answer | 0 | 0 | 0 |
+| Refused when it should | none in this set | 3 of 4 | 2 of 3 |
 
-Read these with care. I wrote both sets, and I tuned the system while looking at the first one. I
-have not tested it yet with questions written by someone else, and that is the number that will
-matter. The four runs that led here, including the one where my fixes made things worse, are in
-[docs/eval](docs/eval).
+Read these with care. All three sets have been looked at and tuned against. When a person typed
+four more questions right after this run, none came back right, and all four came back with a
+confident number. Each asked for something the list cannot express, and the model reached for the
+nearest measure instead of saying so. That is the open problem, and the notes on it are in
+[docs/eval](docs/eval), next to every run that led here, including the ones where my fixes made
+things worse.
 
-What it still gets wrong is choosing the measure. It does not know that "alışveriş" means revenue,
-for example.
+One of those four asked how many customers bought this month and got the number of orders. The
+list has a measure for that now. It has not been measured again since.
+
+## The morning summary
+
+Some things nobody thinks to ask. `aurora brief` looks for them with fixed queries and no model,
+so it is right every time.
+
+```
+13 Aralık 2026 sabahı, bakılması gereken 4 konu
+
+3 ürün asgari stoğun altında
+  - Streç film 50 cm: 0 rulo kaldı, asgari 45
+  ...
+3 faturanın tutarı siparişiyle uyuşmuyor
+  - Fatura 2230 (Şahin Kafe 12, 13 Aralık 2026): fatura 6.724,20 TL, sipariş 5.724,20 TL, fark 1.000,00 TL
+  ...
+```
+
+It checks stock below the minimum, overdue invoices, purchase prices that rose 10% or more in 90
+days, and invoices that do not match their orders. `aurora brief --sql` prints the query behind
+each one.
 
 ## Try it
 
@@ -58,6 +80,7 @@ From the terminal:
 ```
 aurora ask "Bu ay hangi mağaza en çok ciro yaptı?"
 aurora ask-eval
+aurora brief
 ```
 
 The tests need no model:
@@ -73,7 +96,8 @@ pytest
 - [x] Two question sets and a command that measures the assistant
 - [x] A page to ask from
 - [ ] Questions written by other people
-- [ ] A morning summary: low stock, overdue invoices, price jumps
+- [x] A morning summary: low stock, overdue invoices, price jumps, invoices that do not add up
+- [ ] The summary on the page
 - [ ] A larger model, measured the same way
 - [ ] Questions about documents as well as data
 

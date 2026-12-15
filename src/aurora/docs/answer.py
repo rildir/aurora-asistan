@@ -6,6 +6,13 @@ has to quote cannot answer from what it merely believes.
 
 A real quote is not enough. In the first run the model quoted one passage and took "%10" from
 another. So every figure in the answer must also stand in the passage it cites.
+
+Word for word does not mean character for character. The second run threw out right answers for
+a heading copied in front of the quote, a quote filed under the wrong passage number, one wrong
+letter ("tarihiye"), and "09:00" written for "09.00". So the match ignores punctuation and
+headings, looks through every passage shown, and lets a word be off by one letter, at most two
+such words. A changed word is still a different quote: making a Turkish verb negative changes at
+least two letters ("verilir", "verilmez"), and numbers must match exactly.
 """
 
 import json
@@ -72,12 +79,47 @@ Soru: {question}
 JSON:"""
 
 
-def _plain(text: str) -> str:
-    return " ".join(fold(text).split()).strip(" .\"'")
+TYPOS = 2  # words in a quote that may be off by one letter
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9%]+", fold(text))
 
 
 def figures(text: str) -> set[str]:
-    return set(re.findall(r"\d+(?:[.,]\d+)*", text))
+    """The runs of digits: "09:00" and "09.00" both give 09 and 00, "%2,5" gives 2 and 5."""
+    return set(re.findall(r"\d+", text))
+
+
+def _one_letter_apart(a: str, b: str) -> bool:
+    if abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b, strict=True)) == 1
+    short, long = sorted((a, b), key=len)
+    return any(long[:i] + long[i + 1 :] == short for i in range(len(long)))
+
+
+def _typo(a: str, b: str) -> bool:
+    plain = not any(c.isdigit() for c in a + b)
+    return plain and min(len(a), len(b)) > 4 and _one_letter_apart(a, b)
+
+
+def quoted_in(quote: str, chunk: Chunk) -> bool:
+    """Is the quote in the passage, give or take punctuation, the heading and a typo or two."""
+    asked = _words(quote)
+    for heading in (_words(chunk.section), _words(chunk.title)):
+        if heading and asked[: len(heading)] == heading:
+            asked = asked[len(heading) :]
+    held = _words(chunk.text)
+    if not asked or len(asked) > len(held):
+        return False
+    for start in range(len(held) - len(asked) + 1):
+        window = held[start : start + len(asked)]
+        off = [(a, b) for a, b in zip(asked, window, strict=True) if a != b]
+        if len(off) <= TYPOS and all(_typo(a, b) for a, b in off):
+            return True
+    return False
 
 
 def answer(question: str, found: Sequence[Chunk], model: TextModel) -> DocAnswer | NotCovered:
@@ -88,15 +130,19 @@ def answer(question: str, found: Sequence[Chunk], model: TextModel) -> DocAnswer
         data = json.loads(raw)
         if data["found"] is not True:
             return NotCovered()
-        source = found[int(data["source"]) - 1] if int(data["source"]) >= 1 else None
+        cited = int(data["source"])
         quote, text = str(data["quote"]).strip(), str(data["answer"]).strip()
-    except (ValueError, KeyError, TypeError, IndexError):
+    except (ValueError, KeyError, TypeError):
         return NotCovered()
-    if source is None or not text or len(_plain(quote)) < MIN_QUOTE:
+    if not 1 <= cited <= len(found) or not text or len("".join(_words(quote))) < MIN_QUOTE:
         return NotCovered()
-    said = f"{source.doc} / {source.section}: {text} «{quote}»"
-    if _plain(quote) not in _plain(source.text):
+    named = found[cited - 1]
+    said = f"{named.doc} / {named.section}: {text} «{quote}»"
+    # The passage the quote is really in is the source, whatever number the model wrote.
+    holding = [chunk for chunk in (named, *found) if quoted_in(quote, chunk)]
+    if not holding:
         return NotCovered(NOT_PROVEN, said)
-    if not figures(text) <= figures(source.text):
+    source = holding[0]
+    if not figures(text) | figures(quote) <= figures(source.text):
         return NotCovered(FIGURE_ELSEWHERE, said)
     return DocAnswer(text, quote, source)

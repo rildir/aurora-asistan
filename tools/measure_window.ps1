@@ -47,7 +47,7 @@ while ($true) {
             Write-Host "git pull olmadi, ayrinti measure.log icinde."
             continue
         }
-        python -m pip install -q -e ".[dev]" 2>&1 | Out-String | Add-Content -Path $log
+        python -m pip install -q --disable-pip-version-check -e ".[dev]" 2>&1 | Out-String | Add-Content -Path $log
 
         $failed = $null
         $done = 0

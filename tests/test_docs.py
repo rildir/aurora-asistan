@@ -14,6 +14,7 @@ from aurora.docs.answer import (
     DocAnswer,
     NotCovered,
     answer,
+    quoted_in,
 )
 from aurora.docs.chunks import Chunk, load, split
 from aurora.docs.evaluate import DocQuestion, load_questions, report, run, search_report
@@ -249,3 +250,67 @@ def test_the_search_can_be_measured_from_the_command_line_without_a_model(
     )
     assert code == 0
     assert "| words | 23 of 32 | 27 of 32 |" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("quote", "section"),
+    [
+        (
+            "Yeni müşteri kaydı\nVadeli çalışacak yeni müşteriden vergi levhası, imza sirküleri",
+            "Yeni müşteri kaydı",
+        ),
+        (
+            "Son kullanma tarihiye 30 günden az kalan gıda ürünleri satışa verilmez",
+            "Son kullanma tarihi",
+        ),
+        ("cumartesi 09.00 ile 13.00 arasında yapılır", "Teslimat saatleri"),
+    ],
+)
+def test_a_quote_survives_a_heading_a_typo_and_punctuation(quote: str, section: str) -> None:
+    (chunk,) = [c for c in CHUNKS if c.section == section]
+    assert quoted_in(quote, chunk)
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "Son kullanma tarihine 30 günden az kalan gıda ürünleri satışa verilir",
+        "Son kullanma tarihine 20 günden az kalan gıda ürünleri satışa verilmez",
+        "Son kullanma tarihiye 30 günden az kalan gıde ürünlari satışe verilmez",
+        "Gıda ürünlerinde son kullanma tarihine 30 günden az kalanlar satılmaz",
+    ],
+)
+def test_a_changed_word_or_number_is_a_different_quote(quote: str) -> None:
+    assert not quoted_in(quote, passage("stok-ve-satinalma", "Son kullanma tarihi"))
+
+
+def test_an_elided_quote_is_not_a_quote() -> None:
+    chunk = passage("musteri-ve-iskonto", "İskonto oranları")
+    assert not quoted_in("Toptan müşterilere liste fiyatı üzerinden %12 iskonto uygulanır.", chunk)
+
+
+def test_the_source_is_the_passage_that_holds_the_quote() -> None:
+    found = [
+        passage("iade-ve-degisim", "Hasarlı ya da eksik teslimat"),
+        passage("iade-ve-degisim", "İade nakliyesi"),
+    ]
+    model = Says(
+        found=True,
+        source=1,
+        quote="Yanlış ürün gönderilmişse ya da ürün hasarlıysa nakliyeyi şirket öder.",
+        answer="Yanlış ürün gönderdiysek nakliyeyi şirket öder.",
+    )
+    got = answer("Yanlış ürün gönderdiysek geri gönderim masrafı kimde?", found, model)
+    assert isinstance(got, DocAnswer)
+    assert got.source.section == "İade nakliyesi"
+
+
+def test_a_clock_time_written_with_a_colon_is_the_same_figure() -> None:
+    found = [passage("sevkiyat-ve-teslimat", "Teslimat saatleri")]
+    model = Says(
+        found=True,
+        source=1,
+        quote="cumartesi 09.00 ile 13.00 arasında yapılır",
+        answer="Cumartesi 09:00 ile 13:00 arası teslimat var.",
+    )
+    assert isinstance(answer("Cumartesi dağıtım var mı?", found, model), DocAnswer)

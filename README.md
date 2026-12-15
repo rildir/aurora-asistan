@@ -44,7 +44,9 @@ The larger model refuses all three, and is worse at everyday wording, because th
 written around the small model's mistakes.
 
 So the open problem is knowing when there is nothing to answer, and so far only a larger model
-moves it. Every run is in [docs/eval](docs/eval), including the ones where my own fixes made
+moves it. With `--checker gemma3:12b` the small model plans and the larger one only says whether
+the calculation is what was asked. Measured, that catches one of the two and throws out two right
+answers, so it is off by default. Every run is in [docs/eval](docs/eval), including the ones where my own fixes made
 things worse.
 
 ## The morning summary
@@ -110,7 +112,7 @@ pytest
 - [x] The summary on the page, as the slip printed when the day opens
 - [ ] Follow-up questions ("bunların toplamı?"). For now it says it has no memory of the last answer
 - [x] A larger model, measured the same way
-- [ ] The small model for the plan, the larger one only to say "this has no answer"
+- [x] The small model for the plan, the larger one only to say "this has no answer". Measured, not a clear gain
 - [ ] Questions about documents as well as data
 
 ## The invoice reader

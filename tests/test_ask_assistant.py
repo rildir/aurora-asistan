@@ -464,3 +464,16 @@ def test_what_the_records_do_not_hold_is_said_without_asking_the_model(
 )
 def test_words_that_only_look_like_those_are_left_alone(question: str) -> None:
     assert not_recorded(question) is None
+
+
+def test_customers_are_counted_once_however_many_orders_they_placed(
+    db: sqlite3.Connection,
+) -> None:
+    said = answer(metric="musteri_sayisi", period="bu_ay")
+    got = ask("bu ay kaç tane müşteri bizimle çalıştı", Says(said), db, TODAY)
+    assert not isinstance(got, Refusal)
+    orders = run_plan(
+        db, Plan.model_validate({"metric": "siparis_sayisi", "period": {"kind": "bu_ay"}}), TODAY
+    )
+    assert 0 < got.rows[0][0] <= 80 < orders.rows[0][0]
+    assert "count(DISTINCT c.id)" in got.sql

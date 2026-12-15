@@ -9,7 +9,12 @@
   },
   {
     "q": "bu ay kaç tane müşteri bizimle çalıştı",
-    "refuse": true
+    "plan": {
+      "metric": "musteri_sayisi",
+      "period": {
+        "kind": "bu_ay"
+      }
+    }
   },
   {
     "q": "faturası kesilmemiş etkinliğimiz var mı",

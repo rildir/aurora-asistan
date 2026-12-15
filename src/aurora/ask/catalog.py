@@ -117,6 +117,18 @@ METRICS = {
             "o.status = 'tamamlandi'",
         ),
         Metric(
+            "musteri_sayisi",
+            "Alışveriş yapan müşteri sayısı",
+            "En az bir tamamlanan siparişi olan farklı müşterilerin sayısı."
+            " Şöyle de sorulur: kaç müşteri alışveriş yaptı, kaç müşteriyle çalıştık.",
+            "adet",
+            "count(DISTINCT c.id)",
+            _SALES,
+            ("ay", "sube", "urun", "kategori", "segment", "musteri_sehri"),
+            "o.order_date",
+            "o.status = 'tamamlandi'",
+        ),
+        Metric(
             "iptal_sayisi",
             "İptal edilen sipariş sayısı",
             "İptal edilen satış siparişlerinin sayısı.",

@@ -16,7 +16,7 @@ from datetime import date
 from pathlib import Path
 from typing import Literal
 
-from aurora.ask.assistant import Refusal, ask
+from aurora.ask.assistant import Refusal, ask_traced
 from aurora.ask.plan import Plan
 from aurora.ask.query import Answer, run_plan
 from aurora.llm import TextModel
@@ -68,7 +68,7 @@ def run(
 ) -> Iterator[Result]:
     for question in questions:
         started = clock()
-        got = ask(question.text, model, db, today)
+        got, trace = ask_traced(question.text, model, db, today)
         seconds = clock() - started
         outcome: Outcome
         if question.plan is None:
@@ -81,6 +81,8 @@ def run(
             )
         elif isinstance(got, Refusal):
             outcome, note = "refused", got.reason
+            if trace.picked is not None:  # refused after the model answered: show what it picked
+                note += " ← " + trace.picked.model_dump_json(exclude_defaults=True)
         else:
             accepted = (question.plan, *question.also)
             right = any(same_rows(run_plan(db, plan, today), got) for plan in accepted)

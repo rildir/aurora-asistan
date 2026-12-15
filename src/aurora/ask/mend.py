@@ -7,7 +7,7 @@ fix would itself be a guess, the plan is left alone and the query refuses it.
 
 import sqlite3
 
-from aurora.ask.catalog import DIMENSIONS, METRICS, SIBLINGS, Metric
+from aurora.ask.catalog import DIMENSIONS, METRICS, RANKS_CUSTOMERS_BY, SIBLINGS, Metric
 from aurora.ask.linking import Mention, fold, in_question, named_dimensions, period_in
 from aurora.ask.plan import Filter, Period, Plan, PlanError
 from aurora.ask.query import resolve
@@ -59,6 +59,16 @@ def mend(db: sqlite3.Connection, plan: Plan, question: str, known: list[Mention]
     if plan.metric not in METRICS:
         return plan
     plan = _right_side(db, plan, known)
+    named = named_dimensions(question)
+    picked = METRICS[plan.metric]
+    ranks_customers = (
+        plan.limit is not None
+        and "musteri" in named
+        and plan.group_by in ((), ("musteri",))
+        and not any(dimension in picked.dimensions for dimension in named)
+    )
+    if ranks_customers and plan.metric in RANKS_CUSTOMERS_BY:
+        plan = plan.model_copy(update={"metric": RANKS_CUSTOMERS_BY[plan.metric]})
     metric = METRICS.get(plan.metric)
     if metric is None:
         return plan
@@ -81,12 +91,10 @@ def mend(db: sqlite3.Connection, plan: Plan, question: str, known: list[Mention]
     # names, and if it names nothing, say so instead of answering with the total.
     sort = plan.sort
     if plan.limit is not None and not group_by:
-        named = [
-            d for d in named_dimensions(question) if d in metric.dimensions and d not in pinned
-        ]
-        if not named:
+        rankable = [d for d in named if d in metric.dimensions and d not in pinned]
+        if not rankable:
             raise PlanError("Neyi sıralamam gerektiğini anlayamadım. Ürün mü, müşteri mi, şube mi?")
-        group_by = (named[0],)
+        group_by = (rankable[0],)
     elif not group_by:
         sort = None  # one number has no order
 

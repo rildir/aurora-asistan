@@ -505,3 +505,31 @@ def test_no_question_that_has_an_answer_is_mistaken_for_one_about_the_previous_a
             assert not refers_back(question.text), question.text
     assert not refers_back("Bu ay onlarca sipariş iptal oldu mu, kaç tane?")
     assert not refers_back("Bu yıl o şubede kaç sipariş var?")
+
+
+@pytest.mark.parametrize("picked", ["musteri_sayisi", "alis_tutari"])
+def test_ranking_customers_by_a_measure_without_customers_means_revenue(
+    picked: str, db: sqlite3.Connection
+) -> None:
+    said = answer(metric=picked, sort="desc", limit=10)
+    got = ask("En çok alışveriş yapan 10 müşteri kim?", Says(said), db, TODAY)
+    assert not isinstance(got, Refusal)
+    assert got.plan.metric == "ciro"
+    assert got.plan.group_by == ("musteri",)
+    assert len(got.rows) == 10
+
+
+def test_counting_customers_by_city_is_left_alone(db: sqlite3.Connection) -> None:
+    said = answer(metric="musteri_sayisi", group_by=["musteri_sehri"], sort="desc", limit=3)
+    got = ask("En çok müşterimiz olan 3 şehir hangisi?", Says(said), db, TODAY)
+    assert not isinstance(got, Refusal)
+    assert got.plan.metric == "musteri_sayisi"
+    assert got.plan.group_by == ("musteri_sehri",)
+
+
+def test_a_refusal_in_the_report_shows_what_the_model_picked(db: sqlite3.Connection) -> None:
+    said = answer(filters=[{"dimension": "sube", "value": "Ankara"}])
+    question = Question("Ankara mağazasının cirosu ne kadar?", Plan(metric="ciro"))
+    (result,) = run([question], Says(said), db, TODAY)
+    assert result.outcome == "refused"
+    assert '← {"metric":"ciro","filters":[{"dimension":"sube","value":"Ankara"}]}' in result.note

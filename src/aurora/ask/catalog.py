@@ -226,6 +226,11 @@ METRICS = {
     )
 }
 
+# "En çok alışveriş yapan 10 müşteri": customers are to be ranked, and the model picked a measure
+# that has no customers to rank. Counting customers per customer is always 1, and "alışveriş"
+# reads as "alış" to a model but purchases come from suppliers. Both mean revenue per customer.
+RANKS_CUSTOMERS_BY = {"musteri_sayisi": "ciro", "alis_tutari": "ciro"}
+
 # The same kind of measure on the other side of the business. A question about "Aurora Bahçe'nin
 # cirosu" means venue revenue even though it says "ciro", because Aurora Bahçe is a venue.
 SIBLINGS = {

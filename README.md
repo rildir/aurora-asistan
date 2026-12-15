@@ -24,25 +24,26 @@ If a question is outside the list, or asks to change data, it says so and answer
 
 ## How well it works
 
-`gemma3:4b` on a laptop GPU, about 1 second per question.
+Two models on a laptop with a 6 GB GPU. The larger one does not fit on the card.
 
-| | Typed by a user | My main set | My second set |
-| --- | --- | --- | --- |
-| Answered right | 11 of 12 | 46 of 47 | 25 of 25 |
-| Wrong with no warning | 1 | 1 | 0 |
-| Refused though it could answer | 0 | 0 | 0 |
-| Refused when it should | none in this set | 3 of 4 | 2 of 3 |
+| | gemma3:4b | gemma3:12b |
+| --- | --- | --- |
+| My main set, answered right | 45 of 47 | 44 of 47 |
+| My second set, answered right | 25 of 25 | 25 of 25 |
+| Typed by a user, answered right | 11 of 12 | 9 of 12 |
+| Questions with no answer in the data, refused | 8 of 10 | 10 of 10 |
+| Wrong with no warning, all sets | 4 | 5 |
+| Seconds per question | 1.5 | 20 |
 
-Read these with care. All three sets have been looked at and tuned against. When a person typed
-four more questions right after this run, none came back right, and all four came back with a
-confident number. Each asked for something the list cannot express, and the model reached for the
-nearest measure instead of saying so. That is the open problem, and the notes on it are in
-[docs/eval](docs/eval), next to every run that led here, including the ones where my fixes made
+Read these with care. I wrote the first two sets and tuned the system against all of them. The
+ten questions with no answer include three a person typed without looking at what the system can
+do. The small model answers two of those three with a confident number, and has in every run.
+The larger model refuses all three, and is worse at everyday wording, because the prompt was
+written around the small model's mistakes.
+
+So the open problem is knowing when there is nothing to answer, and so far only a larger model
+moves it. Every run is in [docs/eval](docs/eval), including the ones where my own fixes made
 things worse.
-
-One of those four asked how many customers bought this month and got the number of orders. The
-list has a measure for that now. Measured again the next morning, it answers that one. The other three still come back with a
-confident number ([notes](docs/eval/2026-12-15-ask-the-morning-after.md)).
 
 ## The morning summary
 
@@ -106,7 +107,8 @@ pytest
 - [x] A morning summary: low stock, overdue invoices, price jumps, invoices that do not add up
 - [x] The summary on the page, as the slip printed when the day opens
 - [ ] Follow-up questions ("bunların toplamı?"). For now it says it has no memory of the last answer
-- [ ] A larger model, measured the same way
+- [x] A larger model, measured the same way
+- [ ] The small model for the plan, the larger one only to say "this has no answer"
 - [ ] Questions about documents as well as data
 
 ## The invoice reader

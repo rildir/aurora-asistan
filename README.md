@@ -109,7 +109,11 @@ On the page there is one box. Before anything else the model is asked a single t
 question want a figure from the records or a rule from the documents. "Vadesi geçmiş alacağımız
 ne kadar?" goes to the records, "Vadesi geçen faturaya ne kadar faiz işler?" to the rules. If the
 model's answer is unclear the question goes to the records. `aurora route-eval` measures how often
-a question is sent where its answer is. Not measured yet.
+a question is sent where its answer is. Measured on 117 questions: 110 went where the answer is.
+None of the 85 record questions went to the rules. Seven of the 32 rule questions went to the
+records, all of them "how do we do it" questions that name a thing that is also in the records
+(şeker, stok, depo). What the records path does with those seven is not measured yet. Notes in
+[docs/eval](docs/eval/2026-12-16-route-first-run.md).
 
 ## Try it
 
@@ -162,7 +166,7 @@ pytest
 - [x] Search by words, by meaning and by both, measured
 - [x] The answers, measured again after the first run's fixes
 - [x] One box on the page for both kinds of question
-- [ ] Routing, measured
+- [x] Routing, measured (110 of 117, first run)
 
 ## The invoice reader
 

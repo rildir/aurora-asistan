@@ -3,6 +3,7 @@
 brief lists what needs attention today, without a model. log shows what was asked from the page.
 
 docs-ask answers from the house rules; docs-eval measures the search and the answers.
+serve sends each question to the records or the rules; route-eval measures that choice.
 
 read and eval belong to the invoice reader.
 """
@@ -14,7 +15,7 @@ import time
 from pathlib import Path
 
 from aurora import brief as morning
-from aurora import demo
+from aurora import demo, route_eval
 from aurora import eval as evaluation
 from aurora.ask import evaluate as ask_evaluation
 from aurora.ask import journal
@@ -23,6 +24,7 @@ from aurora.ask.query import open_read_only
 from aurora.docs import evaluate as docs_evaluation
 from aurora.docs.answer import DocAnswer, answer
 from aurora.docs.chunks import load as load_docs
+from aurora.docs.library import Library
 from aurora.docs.search import Vectors, search
 from aurora.invoice.reader import UnreadableInvoice, read_invoice
 from aurora.llm import ModelError, OllamaEmbedder, OllamaModel
@@ -169,6 +171,7 @@ def _brief(args: argparse.Namespace) -> int:
 
 
 DOCS = Path("samples/docs")
+ROUTED_SETS = ("questions", "questions-heldout", "questions-user", "questions-user-2")
 VECTORS = Path(".aurora/doc-vectors.json")
 
 
@@ -227,6 +230,34 @@ def _docs_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _route_eval(args: argparse.Namespace) -> int:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    samples = Path("samples")
+    data_sets = [samples / f"{name}.json" for name in ROUTED_SETS]
+    cases = route_eval.load_cases(data_sets, samples / "doc-questions.json")
+    model = OllamaModel(model=args.model)
+    results = []
+    try:
+        for result in route_eval.run(cases, model):
+            results.append(result)
+            mark = "right" if result.sent == result.case.belongs else "wrong"
+            print(
+                f"[{len(results)}/{len(cases)}] {mark}, {result.seconds:.1f} s:"
+                f" {result.case.question}",
+                file=sys.stderr,
+            )
+    except ModelError as error:
+        print(error, file=sys.stderr)
+        return 2
+    text = route_eval.report(results, model.model)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text, encoding="utf-8")
+        print(f"Written to {args.out}", file=sys.stderr)
+    print(text)
+    return 0
+
+
 def _log(args: argparse.Namespace) -> int:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     print(journal.summary(journal.read(args.file)))
@@ -238,8 +269,17 @@ def _serve(args: argparse.Namespace) -> int:
 
     from aurora.web import create_app
 
+    rules = None
+    if not args.no_docs:
+        vectors = Vectors(OllamaEmbedder(model=args.embedder), VECTORS)
+        rules = Library(load_docs(args.docs), vectors)
     app = create_app(
-        OllamaModel(model=args.model), _demo_db(args.db), demo.TODAY, args.journal, _checker(args)
+        OllamaModel(model=args.model),
+        _demo_db(args.db),
+        demo.TODAY,
+        args.journal,
+        _checker(args),
+        library=rules,
     )
     print(f"Open http://localhost:{args.port} in your browser. Ctrl+C stops it.", file=sys.stderr)
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
@@ -301,7 +341,17 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument(
         "--journal", type=Path, default=JOURNAL, help="where each question asked is written"
     )
+    serve.add_argument(
+        "--no-docs", action="store_true", help="answer from the records only, no house rules"
+    )
+    serve.add_argument("--docs", type=Path, default=DOCS, help="folder of markdown files")
+    serve.add_argument("--embedder", help="Ollama embedding model (default: bge-m3)")
     serve.set_defaults(run=_serve)
+
+    routing = commands.add_parser("route-eval", help="measure where questions are sent")
+    routing.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
+    routing.add_argument("--out", type=Path, help="also write the report to this file")
+    routing.set_defaults(run=_route_eval)
 
     docs_question = commands.add_parser("docs-ask", help="ask the house rules a question")
     docs_question.add_argument("question")

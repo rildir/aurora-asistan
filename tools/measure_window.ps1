@@ -7,7 +7,7 @@
 #
 #     docs-eval --top 1 --out .aurora\olcum\docs-top1.md
 #
-# Only ask-eval, docs-eval and brief are run, and only with plain arguments. Before a request it
+# Only ask-eval, docs-eval, route-eval and brief are run, and only with plain arguments. Before a request it
 # pulls main, so what runs is whatever is on main at that moment. Reports go where --out says,
 # everything printed goes to .aurora\measure\measure.log, and result.txt says how it ended.
 #
@@ -21,7 +21,7 @@ $request = Join-Path $box "request.txt"
 $result = Join-Path $box "result.txt"
 $log = Join-Path $box "measure.log"
 $alive = Join-Path $box "alive.txt"
-$allowed = '^(ask-eval|docs-eval|brief)( [A-Za-z0-9_.:\\/=-]+)*$'
+$allowed = '^(ask-eval|docs-eval|route-eval|brief)( [A-Za-z0-9_.:\\/=-]+)*$'
 
 & (Join-Path $root ".venv\Scripts\Activate.ps1")
 # aurora prints UTF-8. Without this PowerShell reads it as the console's code page and the log

@@ -48,7 +48,7 @@
   input:focus-visible { outline: 0; }
 
   .tries { margin: 18px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; }
-  .tries button { border: 0; background: none; padding: 2px 0; font-size: 16px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .tries button { border: 0; background: none; padding: 2px 0; text-align: left; font-size: 16px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .tries button:hover { text-decoration-color: var(--paper); }
 
   #roll { margin-top: clamp(28px, 6vh, 64px); display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px; }
@@ -112,6 +112,13 @@
   .finding li.more { color: var(--faded); }
   .finding pre { margin: 0 0 14px; }
 
+  /* A slip from the house rules: the answer, and the sentence it stands on. */
+  .source { margin: 0 0 10px; color: var(--faded); font-size: 13px; }
+  .said { margin: 0; font: 650 19px/1.35 var(--display); letter-spacing: -0.01em; }
+  blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--ink); }
+  blockquote p { margin: 0; }
+  .passage mark { background: var(--counter); color: var(--ink); padding: 0 2px; }
+
   .slip.void .measure { color: var(--void); }
   .slip.void .reason { margin: 0; font-size: 15px; }
   .slip.waiting .measure::after { content: ""; display: inline-block; width: .55em; height: .9em; margin-left: 6px; background: var(--ink); vertical-align: -0.08em; animation: blink 1s steps(2, jump-none) infinite; }
@@ -124,7 +131,7 @@
 <body>
 <header>
   <b>Aurora Asistan</b>
-  <span>Aurora Dağıtım'ın kayıtları, 13 Aralık 2026 itibarıyla</span>
+  <span>Aurora Dağıtım'ın kayıtları ve yazılı kuralları, 13 Aralık 2026 itibarıyla</span>
 </header>
 
 <main>
@@ -139,6 +146,7 @@
       <li><button type="button">Aylara göre mekan cirosu?</button></li>
       <li><button type="button">Vadesi geçmiş alacağı en yüksek 5 müşteri?</button></li>
       <li><button type="button">Bu yıl kaç düğün yapıldı?</button></li>
+      <li><button type="button">Geç ödenen faturaya aylık ne kadar faiz biner?</button></li>
     </ul>
   </form>
   <section id="roll" aria-live="polite" aria-label="Cevaplar"></section>
@@ -206,6 +214,36 @@ function fillAnswer(slip, question, data) {
     how.setAttribute("aria-expanded", String(!proof.hidden));
   });
   slip.append(how, proof);
+}
+
+function fillRule(slip, question, data) {
+  slip.replaceChildren(el("p", "asked", question), el("hr", "cut"));
+  slip.append(
+    el("p", "source", "Kural: " + data.title + ", " + data.section),
+    el("p", "said", data.answer),
+    el("hr", "cut"),
+  );
+  const quote = el("blockquote");
+  quote.append(el("p", "", data.quote));
+  slip.append(quote, el("hr", "cut"));
+  slip.append(el("p", "foot", String(data.seconds).replace(".", ",") + " sn"));
+
+  const more = el("button", "how", "Kuralın tamamı");
+  more.type = "button";
+  more.setAttribute("aria-expanded", "false");
+  const passage = el("p", "passage meaning");
+  const at = data.passage.indexOf(data.quote.replace(/[.\s]+$/, ""));
+  if (at < 0) passage.textContent = data.passage;
+  else {
+    const end = at + data.quote.replace(/[.\s]+$/, "").length;
+    passage.append(data.passage.slice(0, at), el("mark", "", data.passage.slice(at, end)), data.passage.slice(end));
+  }
+  passage.hidden = true;
+  more.addEventListener("click", () => {
+    passage.hidden = !passage.hidden;
+    more.setAttribute("aria-expanded", String(!passage.hidden));
+  });
+  slip.append(more, passage);
 }
 
 function daySlip(data) {
@@ -278,6 +316,7 @@ async function ask(question) {
     const data = await response.json();
     slip.classList.remove("waiting");
     if (data.kind === "answer") fillAnswer(slip, question, data);
+    else if (data.kind === "rule") fillRule(slip, question, data);
     else if (data.kind === "refusal") fillVoid(slip, question, "Cevaplanamadı", data.reason);
     else fillVoid(slip, question, "Bir sorun çıktı", data.message);
   } catch (error) {

@@ -21,6 +21,8 @@ ENDINGS = {
     "not_recorded": "kayıtlarda olmayan bir şey soruldu",
     "refers_back": "önceki cevaba gönderme yapıldı",
     "asks_to_change": "veriyi değiştirmek istedi",
+    "rule_answered": "kurallardan cevaplandı",
+    "rule_not_covered": "kurallarda karşılığı bulunamadı",
 }
 
 

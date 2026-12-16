@@ -1,4 +1,5 @@
-"""One page, one endpoint. The page asks; the endpoint answers with the proof attached."""
+"""One page, one box. The question is sent to the records or to the house rules, and the answer
+comes back with its proof: the query that ran, or the sentence it rests on."""
 
 import time
 from collections.abc import Callable
@@ -11,11 +12,15 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from aurora.ask import journal as journal_file
-from aurora.ask.assistant import Refusal, ask_traced, number
+from aurora.ask.assistant import Refusal, Trace, ask_traced, number
 from aurora.ask.describe import day_text, describe
+from aurora.ask.linking import asks_to_change, refers_back
 from aurora.ask.query import open_read_only
 from aurora.brief import brief
+from aurora.docs.answer import DocAnswer
+from aurora.docs.library import Library
 from aurora.llm import ModelError, TextModel
+from aurora.route import route
 
 PAGE = Path(__file__).with_name("index.html")
 
@@ -31,29 +36,60 @@ def create_app(
     journal: Path | None = None,
     checker: TextModel | None = None,
     now: Callable[[], datetime] = datetime.now,
+    library: Library | None = None,
 ) -> FastAPI:
-    """`journal`: a file that gets one line per question. Left out, nothing is written."""
+    """`journal`: a file that gets one line per question. Left out, nothing is written.
+
+    `library`: the house rules. Left out, every question goes to the records.
+    """
     app = FastAPI(title="Aurora Asistan", docs_url=None, redoc_url=None)
 
     @app.get("/", response_class=HTMLResponse)
     def page() -> str:
         return PAGE.read_text(encoding="utf-8")
 
-    @app.post("/api/ask")
-    def answer(asked: Asked) -> dict[str, Any]:
-        started = time.perf_counter()
-        # A connection per request: SQLite connections do not cross threads, and opening is cheap.
-        db = open_read_only(db_path)
-        try:
-            got, trace = ask_traced(asked.question.strip(), model, db, today, checker)
-        except ModelError as error:
-            return {"kind": "error", "message": f"Modele ulaşılamadı. {error}"}
-        finally:
-            db.close()
+    def written(trace: Trace, started: float) -> float:
         elapsed = time.perf_counter() - started
         if journal is not None:
             journal_file.write(journal, trace, elapsed, str(getattr(model, "model", "?")), now())
-        seconds = round(elapsed, 1)
+        return round(elapsed, 1)
+
+    def from_the_rules(question: str, rules: Library, started: float) -> dict[str, Any]:
+        got = rules.ask(question, model)
+        if not isinstance(got, DocAnswer):
+            trace = Trace(question, "rule_not_covered", reason=got.reason)
+            return {"kind": "refusal", "reason": got.reason, "seconds": written(trace, started)}
+        trace = Trace(
+            question, "rule_answered", reason=f"{got.source.title} / {got.source.section}"
+        )
+        return {
+            "kind": "rule",
+            "answer": got.text,
+            "quote": got.quote,
+            "title": got.source.title,
+            "section": got.source.section,
+            "passage": got.source.text,
+            "seconds": written(trace, started),
+        }
+
+    @app.post("/api/ask")
+    def answer(asked: Asked) -> dict[str, Any]:
+        started = time.perf_counter()
+        question = asked.question.strip()
+        # Writing and "these ones" are refused the same way wherever the question would go.
+        plain = not asks_to_change(question) and not refers_back(question)
+        try:
+            if library is not None and plain and route(question, model).kind == "docs":
+                return from_the_rules(question, library, started)
+            # A connection per request: SQLite connections do not cross threads.
+            db = open_read_only(db_path)
+            try:
+                got, trace = ask_traced(question, model, db, today, checker)
+            finally:
+                db.close()
+        except ModelError as error:
+            return {"kind": "error", "message": f"Modele ulaşılamadı. {error}"}
+        seconds = written(trace, started)
         if isinstance(got, Refusal):
             return {"kind": "refusal", "reason": got.reason, "seconds": seconds}
         said = describe(got, today)

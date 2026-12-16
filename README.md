@@ -103,6 +103,14 @@ sugar is food, or that two months falls between 90 and 30 days. The notes are in
 [docs/eval](docs/eval/2026-12-15-docs-second-run.md), including the check of mine that threw out
 four right answers in the run before.
 
+## One box for both
+
+On the page there is one box. Before anything else the model is asked a single thing: does the
+question want a figure from the records or a rule from the documents. "Vadesi geçmiş alacağımız
+ne kadar?" goes to the records, "Vadesi geçen faturaya ne kadar faiz işler?" to the rules. If the
+model's answer is unclear the question goes to the records. `aurora route-eval` measures how often
+a question is sent where its answer is. Not measured yet.
+
 ## Try it
 
 You need Python 3.11 or newer and Ollama.
@@ -153,7 +161,8 @@ pytest
 - [x] Questions about documents, with the quoted sentence checked in code
 - [x] Search by words, by meaning and by both, measured
 - [x] The answers, measured again after the first run's fixes
-- [ ] One box on the page for both kinds of question
+- [x] One box on the page for both kinds of question
+- [ ] Routing, measured
 
 ## The invoice reader
 

@@ -21,6 +21,8 @@ Ended = Literal[
     "plan_error",
     "not_what_was_asked",
     "answered",
+    "rule_answered",
+    "rule_not_covered",
 ]
 
 

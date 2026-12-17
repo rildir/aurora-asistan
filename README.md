@@ -160,8 +160,9 @@ question journal and the document vectors live in a volume, so they survive a re
 If the page says it cannot reach the model: on Windows and macOS with Docker Desktop this should
 just work. On Linux, Ollama has to listen on more than localhost (`OLLAMA_HOST=0.0.0.0 ollama
 serve`), or you point the container somewhere else with `OLLAMA_HOST=http://<address>:11434 docker
-compose up`. I have run the same install and start steps in a clean environment, but I have not run
-the image itself yet.
+compose up`. CI builds the image, starts it, opens the page and asks one question with no model
+behind it. What I have not run is the container talking to a real Ollama on a Windows or Linux
+machine, so that part is untested.
 
 The tests need no model:
 

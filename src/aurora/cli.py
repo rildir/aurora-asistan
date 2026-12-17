@@ -284,7 +284,7 @@ def _serve(args: argparse.Namespace) -> int:
         library=rules,
     )
     print(f"Open http://localhost:{args.port} in your browser. Ctrl+C stops it.", file=sys.stderr)
-    uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
     return 0
 
 
@@ -340,6 +340,11 @@ def main(argv: list[str] | None = None) -> int:
     serve.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
     serve.add_argument("--db", type=Path, default=DEMO_DB, help="where the demo database lives")
     serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="address to listen on; a container needs 0.0.0.0 to be reached from outside",
+    )
     serve.add_argument(
         "--journal", type=Path, default=JOURNAL, help="where each question asked is written"
     )

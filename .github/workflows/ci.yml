@@ -16,3 +16,20 @@ jobs:
       - run: ruff format --check .
       - run: mypy
       - run: pytest -q
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t aurora .
+      - name: the page opens and the demo database is built
+        run: |
+          docker run -d --name aurora -p 8000:8000 aurora
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/ -o /dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:8000/ | grep -q "<title>"
+          docker exec aurora test -f /app/.aurora/demo.sqlite3
+      - name: the question endpoint answers, even with no model behind it
+        run: |
+          curl -s -X POST http://127.0.0.1:8000/api/ask -H 'content-type: application/json' \
+            -d '{"question":"Bu ay ciro ne kadar?"}' | grep -q '"kind":"error"'
+      - if: failure()
+        run: docker logs aurora

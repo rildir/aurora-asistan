@@ -1,0 +1,13 @@
+.git
+.venv
+.aurora
+__pycache__
+*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+dist
+*.egg-info
+tests
+docs
+.env

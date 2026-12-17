@@ -112,3 +112,17 @@ def test_the_morning_summary_needs_no_model(db_path: Path) -> None:
         "invoice_mismatch",
     ]
     assert all(finding["sql"].startswith("SELECT") for finding in body["findings"])
+
+
+def test_serve_listens_where_it_is_told_to(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A container must listen on 0.0.0.0, a laptop stays on 127.0.0.1 by default."""
+    import uvicorn
+
+    from aurora.cli import main
+
+    seen: list[str] = []
+    monkeypatch.setattr(uvicorn, "run", lambda app, host, **_: seen.append(host))
+    db = str(tmp_path / "demo.sqlite3")
+    assert main(["serve", "--no-docs", "--db", db]) == 0
+    assert main(["serve", "--no-docs", "--db", db, "--host", "0.0.0.0"]) == 0
+    assert seen == ["127.0.0.1", "0.0.0.0"]

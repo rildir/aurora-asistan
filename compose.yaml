@@ -1,0 +1,16 @@
+# Ollama runs on your machine, not in the container: the models are several GB and they use your
+# GPU. The container only needs to reach it.
+services:
+  aurora:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - aurora-data:/app/.aurora
+
+volumes:
+  aurora-data:

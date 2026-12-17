@@ -145,6 +145,24 @@ aurora docs-eval --search-only
 and where the code had to correct the plan the model picked. The file stays on your machine, in
 `.aurora/questions.jsonl`.
 
+### With Docker
+
+```
+ollama pull gemma3:4b
+ollama pull bge-m3
+docker compose up --build
+```
+
+Then open http://localhost:8000. Ollama stays on your machine, because the models are several GB
+and use your GPU. The container reaches it at `host.docker.internal:11434`. The demo database, the
+question journal and the document vectors live in a volume, so they survive a restart.
+
+If the page says it cannot reach the model: on Windows and macOS with Docker Desktop this should
+just work. On Linux, Ollama has to listen on more than localhost (`OLLAMA_HOST=0.0.0.0 ollama
+serve`), or you point the container somewhere else with `OLLAMA_HOST=http://<address>:11434 docker
+compose up`. I have run the same install and start steps in a clean environment, but I have not run
+the image itself yet.
+
 The tests need no model:
 
 ```
@@ -169,6 +187,7 @@ pytest
 - [x] The answers, measured again after the first run's fixes
 - [x] One box on the page for both kinds of question
 - [x] Routing, measured (140 of 141, second run)
+- [x] One command to run it: `docker compose up --build`, Ollama stays on your machine
 
 ## The invoice reader
 

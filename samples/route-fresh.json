@@ -1,0 +1,98 @@
+[
+  {
+    "q": "Peşin ödemede iskonto oranı nedir",
+    "belongs": "docs"
+  },
+  {
+    "q": "Hasarlı gelen mal için kaç gün içinde bildirim yapılır",
+    "belongs": "docs"
+  },
+  {
+    "q": "Düğün tarihini değiştirmek ücretli mi",
+    "belongs": "docs"
+  },
+  {
+    "q": "Faturayı kim onaylıyor",
+    "belongs": "docs"
+  },
+  {
+    "q": "Teslimat gecikirse müşteriye ne veriyoruz",
+    "belongs": "docs"
+  },
+  {
+    "q": "Yeni müşteriye ilk siparişte kredi açılır mı",
+    "belongs": "docs"
+  },
+  {
+    "q": "Fiyat artışı olunca satın almada kimden onay alınır",
+    "belongs": "docs"
+  },
+  {
+    "q": "Rezervasyonun kalan ödemesi ne zaman yapılır",
+    "belongs": "docs"
+  },
+  {
+    "q": "İade edilen malın kutusu açılmışsa kabul ediyor muyuz",
+    "belongs": "docs"
+  },
+  {
+    "q": "Stokta hiç kalmayan ürünü nasıl bildiriyoruz",
+    "belongs": "docs"
+  },
+  {
+    "q": "Cumartesi günü sevkiyat yapılıyor mu",
+    "belongs": "docs"
+  },
+  {
+    "q": "Çocuk misafirlerden ücret alınıyor mu",
+    "belongs": "docs"
+  },
+  {
+    "q": "Bu ay en çok satan ürün hangisi",
+    "belongs": "data"
+  },
+  {
+    "q": "Geçen ayın cirosu ne kadar",
+    "belongs": "data"
+  },
+  {
+    "q": "Kaç müşterimizin vadesi geçmiş borcu var",
+    "belongs": "data"
+  },
+  {
+    "q": "Hangi şubede stok en düşük",
+    "belongs": "data"
+  },
+  {
+    "q": "Bu yıl Kütahya'da kaç etkinlik oldu",
+    "belongs": "data"
+  },
+  {
+    "q": "Son 30 günde kaç sipariş iptal oldu",
+    "belongs": "data"
+  },
+  {
+    "q": "En çok alış yaptığımız tedarikçinin tutarı",
+    "belongs": "data"
+  },
+  {
+    "q": "Ocak ile şubatı karşılaştır satış olarak",
+    "belongs": "data"
+  },
+  {
+    "q": "Şu an depoda kaç adet şeker var",
+    "belongs": "data"
+  },
+  {
+    "q": "Hangi müşteri bu hafta en çok alışveriş yaptı",
+    "belongs": "data"
+  },
+  {
+    "q": "Toplam açık alacağımız nedir",
+    "belongs": "data"
+  },
+  {
+    "q": "Aurora Köşk'te geçen ay kaç misafir ağırladık",
+    "belongs": "data"
+  }
+]

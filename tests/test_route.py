@@ -152,3 +152,13 @@ def test_without_the_rules_nothing_is_routed(db_path: Path) -> None:
     )
     assert body.json()["kind"] == "answer"
     assert model.asked == ["plan"]
+
+
+def test_the_report_counts_each_set_on_its_own() -> None:
+    results = [
+        Result(Case("a", "data", "one.json"), "data", True, 0.1),
+        Result(Case("b", "docs", "two.json"), "data", True, 0.1),
+    ]
+    text = report(results, "m")
+    assert "| one.json | 1/1 |" in text
+    assert "| two.json | 0/1 |" in text

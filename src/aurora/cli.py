@@ -234,7 +234,9 @@ def _route_eval(args: argparse.Namespace) -> int:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     samples = Path("samples")
     data_sets = [samples / f"{name}.json" for name in ROUTED_SETS]
-    cases = route_eval.load_cases(data_sets, samples / "doc-questions.json")
+    cases = route_eval.load_cases(
+        data_sets, samples / "doc-questions.json", labelled=samples / "route-fresh.json"
+    )
     model = OllamaModel(model=args.model)
     results = []
     try:

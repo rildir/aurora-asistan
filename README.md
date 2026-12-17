@@ -8,6 +8,32 @@ leaves the machine. The company in the demo, Aurora Dağıtım, is made up.
 
 This is an early version that I'm building in the open.
 
+## How it fits together
+
+One box on the page. The model is used for two small things, picking a plan and quoting a
+sentence. Everything around it is code that can be tested without a model.
+
+```mermaid
+flowchart TD
+    Q["Question in plain Turkish"] --> G{"Asks to change data,<br/>or points at an earlier answer?"}
+    G -- yes --> R1["Refused, nothing runs"]
+    G -- no --> RT["Router: one model call<br/>records or rules"]
+    RT -- records --> L["Code looks up the period<br/>and the stored values"]
+    L --> P["Model picks a plan<br/>from a fixed list of 13 measures"]
+    P --> M["Code checks and mends the plan"]
+    M --> S["One read-only SELECT<br/>on SQLite"]
+    S --> A1["Number, what was measured,<br/>and the query"]
+    RT -- rules --> F["Search the house rules<br/>by meaning, bge-m3"]
+    F --> Y["Model must return the source,<br/>a quote and the answer"]
+    Y --> C{"Quote found in the passage,<br/>every number in the source?"}
+    C -- yes --> A2["Answer with the quoted sentence"]
+    C -- no --> N["Not covered, says so"]
+    A1 --> J[("Journal of every question")]
+    A2 --> J
+    N --> J
+    R1 --> J
+```
+
 ## How it works
 
 The model never writes SQL. That was the first decision, because a model that writes SQL can

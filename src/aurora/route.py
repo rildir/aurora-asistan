@@ -33,6 +33,12 @@ EXAMPLES = (
     ("nişan iptal edilirse kapora ne olur", "kural"),
     ("hangi tedarikçiden en çok aldık", "kayit"),
     ("tedarikçi seçerken kaç teklif almalıyız", "kural"),
+    ("depoda kaç palet var", "kayit"),
+    ("depo girişinde mal nasıl kontrol edilir", "kural"),
+    ("bugün kaç misafir geldi", "kayit"),
+    ("misafir sayısı kapasiteyi aşarsa ne olur", "kural"),
+    ("tarihi geçen ürün kaç adet", "kayit"),
+    ("tarihi geçen ürün nasıl imha edilir", "kural"),
 )
 
 
@@ -51,7 +57,8 @@ sayı, tutar, liste ya da sıralama istiyorsa: ne kadar, kaç tane, en çok hang
 
 kural: şirketin yazılı kuralları. İade, vade, gecikme faizi, iskonto, kapora ve iptal, teslimat,
 stok ve satın alma prosedürü. Soru bir şeyin nasıl yapıldığını, izinli olup olmadığını, kaç gün
-ya da yüzde kaç olduğunun kuralını soruyorsa.
+ya da yüzde kaç olduğunun kuralını soruyorsa. Soruda stok, depo, müşteri ya da tedarikçi geçmesi
+onu kayıt yapmaz: "nasıl", "ne sıklıkla", "hangi gün", "ne yapıyoruz" diye soruyorsa kuraldır.
 
 Sorunun hangi kaynağa gittiğini söyle. Emin değilsen kayit de.
 

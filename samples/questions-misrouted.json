@@ -1,0 +1,30 @@
+[
+  {
+    "q": "Şeker çuvalını geri alıyor muyuz?",
+    "refuse": true
+  },
+  {
+    "q": "Aurora Köşk kaç kişi alıyor?",
+    "refuse": true
+  },
+  {
+    "q": "Bir ürünün minimum stoğu nasıl hesaplanıyor?",
+    "refuse": true
+  },
+  {
+    "q": "Tedarikçilere haftanın hangi günü sipariş geçiyoruz?",
+    "refuse": true
+  },
+  {
+    "q": "Depo ne sıklıkla sayılıyor?",
+    "refuse": true
+  },
+  {
+    "q": "Tarihi yaklaşan gıda ürünlerini ne yapıyoruz?",
+    "refuse": true
+  },
+  {
+    "q": "Bir müşteriyi toptancı saymamız için ne kadar alışveriş yapmış olması lazım?",
+    "refuse": true
+  }
+]

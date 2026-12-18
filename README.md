@@ -168,9 +168,11 @@ aurora ask --two-step "En çok satan ürünün stoğu ne kadar?"
 aurora ask-eval samples/questions-two-step.json --two-step
 ```
 
-This is not measured yet, so it is off by default and the page does not use it. Splitting costs
-one more model call on every question, and a wrong split could break questions that work
-today, so the main set has to be measured again with it on before it becomes the default.
+Measured with `gemma3:4b`: 14 of 16 two-step questions right, 2 refused, none wrong. The cost
+shows on the main set with the splitter on: 45 of 47 instead of 46, and 2.2 seconds a question
+instead of 1.1. The first run was much worse (32 of 47), because the splitter also split single
+questions. [The note](docs/eval/2026-12-18-two-step.md) has both runs and what changed in
+between. It stays off by default and the page does not use it.
 
 ## Try it
 
@@ -279,7 +281,7 @@ pytest
 - [x] One command to run it: `docker compose up --build`, Ollama stays on your machine
 - [x] A second provider: any server with the OpenAI API. Tested against a fake server, not measured
 - [x] Qdrant for the passages as an option. The file stays the default, 32 passages do not need more
-- [ ] Questions that need two queries. Written and tested with a fake model (`--two-step`), 16 questions ready in `samples/questions-two-step.json`, not measured yet. Off by default until it is
+- [x] Questions that need two queries, measured (14 of 16, and one question lost on the main set). Off by default
 
 ## The invoice reader
 

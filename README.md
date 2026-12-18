@@ -154,6 +154,24 @@ fix. The fresh set is not clean any more and the questions are mine, so the real
 else's will be lower. Notes: [first run](docs/eval/2026-12-16-route-first-run.md),
 [second run](docs/eval/2026-12-17-route-second-run.md).
 
+## Questions that need two queries
+
+"Bu yıl en çok ciro yapan mağazanın vadesi geçmiş alacağı ne kadar?" is two questions: which
+store, and then what that store is owed. With `--two-step`, one model call decides whether a
+question is like this and splits it. Each half then goes down the usual path. The model never
+sees a result. Code takes the one row the first half found, writes its name into the second
+half, and afterwards checks that the second query really filtered on that name. If a link is
+missing it refuses.
+
+```
+aurora ask --two-step "En çok satan ürünün stoğu ne kadar?"
+aurora ask-eval samples/questions-two-step.json --two-step
+```
+
+This is not measured yet, so it is off by default and the page does not use it. Splitting costs
+one more model call on every question, and a wrong split could break questions that work
+today, so the main set has to be measured again with it on before it becomes the default.
+
 ## Try it
 
 You need Python 3.11 or newer and Ollama.
@@ -261,7 +279,7 @@ pytest
 - [x] One command to run it: `docker compose up --build`, Ollama stays on your machine
 - [x] A second provider: any server with the OpenAI API. Tested against a fake server, not measured
 - [x] Qdrant for the passages as an option. The file stays the default, 32 passages do not need more
-- [ ] Questions that need two queries ("the store that fell the most, and what it is owed")
+- [ ] Questions that need two queries. Written and tested with a fake model (`--two-step`), 16 questions ready in `samples/questions-two-step.json`, not measured yet. Off by default until it is
 
 ## The invoice reader
 

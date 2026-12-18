@@ -1,0 +1,381 @@
+[
+ {
+  "q": "Bu yıl en çok ciro yapan mağazanın vadesi geçmiş alacağı ne kadar?",
+  "plan": {
+   "metric": "ciro",
+   "period": {
+    "kind": "bu_yil"
+   },
+   "group_by": [
+    "sube"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "vadesi_gecmis_alacak",
+   "filters": [
+    {
+     "dimension": "sube",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "Geçen ay en çok ciro yapan mağaza bu ay kaç sipariş aldı?",
+  "plan": {
+   "metric": "ciro",
+   "period": {
+    "kind": "gecen_ay"
+   },
+   "group_by": [
+    "sube"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "siparis_sayisi",
+   "period": {
+    "kind": "bu_ay"
+   },
+   "filters": [
+    {
+     "dimension": "sube",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "En çok satan ürünün stoğu ne kadar?",
+  "plan": {
+   "metric": "satis_adedi",
+   "group_by": [
+    "urun"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "stok",
+   "filters": [
+    {
+     "dimension": "urun",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "Bu yıl en çok ciro getiren kategorinin stok durumu nedir?",
+  "plan": {
+   "metric": "ciro",
+   "period": {
+    "kind": "bu_yil"
+   },
+   "group_by": [
+    "kategori"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "stok",
+   "group_by": [
+    "urun"
+   ],
+   "filters": [
+    {
+     "dimension": "kategori",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "Vadesi geçmiş alacağı en yüksek müşterinin bu yılki cirosu ne kadar?",
+  "plan": {
+   "metric": "vadesi_gecmis_alacak",
+   "group_by": [
+    "musteri"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "ciro",
+   "period": {
+    "kind": "bu_yil"
+   },
+   "filters": [
+    {
+     "dimension": "musteri",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "Bu yıl en çok alışveriş yapan müşterinin açık alacağı ne kadar?",
+  "plan": {
+   "metric": "ciro",
+   "period": {
+    "kind": "bu_yil"
+   },
+   "group_by": [
+    "musteri"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "acik_alacak",
+   "filters": [
+    {
+     "dimension": "musteri",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "En çok alım yaptığımız tedarikçiden bu yıl ne kadarlık mal aldık?",
+  "plan": {
+   "metric": "alis_tutari",
+   "group_by": [
+    "tedarikci"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "alis_tutari",
+   "period": {
+    "kind": "bu_yil"
+   },
+   "filters": [
+    {
+     "dimension": "tedarikci",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "Bu yıl en çok misafir ağırlayan mekanın geçen ayki cirosu ne kadar?",
+  "plan": {
+   "metric": "misafir_sayisi",
+   "period": {
+    "kind": "bu_yil"
+   },
+   "group_by": [
+    "sube"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "mekan_cirosu",
+   "period": {
+    "kind": "gecen_ay"
+   },
+   "filters": [
+    {
+     "dimension": "sube",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "Bu yıl en çok rezervasyon alan etkinlik türünün toplam cirosu ne kadar?",
+  "plan": {
+   "metric": "rezervasyon_sayisi",
+   "period": {
+    "kind": "bu_yil"
+   },
+   "group_by": [
+    "etkinlik_turu"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "mekan_cirosu",
+   "period": {
+    "kind": "bu_yil"
+   },
+   "filters": [
+    {
+     "dimension": "etkinlik_turu",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "Geçen ay en az ciro yapan mağazanın açık alacağı ne kadar?",
+  "plan": {
+   "metric": "ciro",
+   "period": {
+    "kind": "gecen_ay"
+   },
+   "group_by": [
+    "sube"
+   ],
+   "sort": "asc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "acik_alacak",
+   "filters": [
+    {
+     "dimension": "sube",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "En çok iptal edilen ürünün bu yılki satış adedi ne kadar?",
+  "plan": {
+   "metric": "iptal_sayisi",
+   "group_by": [
+    "urun"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "satis_adedi",
+   "period": {
+    "kind": "bu_yil"
+   },
+   "filters": [
+    {
+     "dimension": "urun",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "Açık alacağı en yüksek segmentte bu yıl kaç müşteri alışveriş yaptı?",
+  "plan": {
+   "metric": "acik_alacak",
+   "group_by": [
+    "segment"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "musteri_sayisi",
+   "period": {
+    "kind": "bu_yil"
+   },
+   "filters": [
+    {
+     "dimension": "segment",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "Kasımda en çok satan kategorinin aralık cirosu ne kadar?",
+  "plan": {
+   "metric": "satis_adedi",
+   "period": {
+    "kind": "ay",
+    "month": 11
+   },
+   "group_by": [
+    "kategori"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "ciro",
+   "period": {
+    "kind": "ay",
+    "month": 12
+   },
+   "filters": [
+    {
+     "dimension": "kategori",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "Son 30 günde en çok sipariş veren müşterinin vadesi geçmiş alacağı var mı, ne kadar?",
+  "plan": {
+   "metric": "siparis_sayisi",
+   "period": {
+    "kind": "son_30_gun"
+   },
+   "group_by": [
+    "musteri"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "vadesi_gecmis_alacak",
+   "filters": [
+    {
+     "dimension": "musteri",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "Bu yıl en çok ciro yapan şehirdeki müşterilerin açık alacağı ne kadar?",
+  "plan": {
+   "metric": "ciro",
+   "period": {
+    "kind": "bu_yil"
+   },
+   "group_by": [
+    "musteri_sehri"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "acik_alacak",
+   "filters": [
+    {
+     "dimension": "musteri_sehri",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ },
+ {
+  "q": "En pahalıya aldığımız ürünün stoğu ne kadar?",
+  "plan": {
+   "metric": "ortalama_alis_fiyati",
+   "group_by": [
+    "urun"
+   ],
+   "sort": "desc",
+   "limit": 1
+  },
+  "then": {
+   "metric": "stok",
+   "filters": [
+    {
+     "dimension": "urun",
+     "value": "BULUNAN"
+    }
+   ]
+  }
+ }
+]

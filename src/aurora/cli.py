@@ -20,7 +20,8 @@ from aurora import eval as evaluation
 from aurora.ask import evaluate as ask_evaluation
 from aurora.ask import journal
 from aurora.ask.assistant import Refusal, as_text, ask
-from aurora.ask.query import open_read_only
+from aurora.ask.chain import Chain, ask_chained
+from aurora.ask.query import Answer, open_read_only
 from aurora.docs import evaluate as docs_evaluation
 from aurora.docs import qdrant_store
 from aurora.docs.answer import DocAnswer, answer
@@ -117,11 +118,18 @@ def _ask(args: argparse.Namespace) -> int:
     model = chat_model(args.model)
     started = time.perf_counter()
     try:
-        got = ask(args.question, model, db, demo.TODAY, _checker(args))
+        got: Answer | Chain | Refusal
+        if args.two_step:
+            got = ask_chained(args.question, model, db, demo.TODAY)[0]
+        else:
+            got = ask(args.question, model, db, demo.TODAY, _checker(args))
     except ModelError as error:
         print(error, file=sys.stderr)
         return 2
-    print(got.reason if isinstance(got, Refusal) else as_text(got))
+    if isinstance(got, Chain):
+        print(f"1. adım\n{as_text(got.first)}\n\n2. adım ({got.found})\n{as_text(got.second)}")
+    else:
+        print(got.reason if isinstance(got, Refusal) else as_text(got))
     print(f"\n{model.model}, {time.perf_counter() - started:.1f} s", file=sys.stderr)
     return 1 if isinstance(got, Refusal) else 0
 
@@ -138,7 +146,13 @@ def _ask_eval(args: argparse.Namespace) -> int:
         if args.checker:
             print(f"Planning all {len(questions)} questions first ...", file=sys.stderr)
         for result in ask_evaluation.run(
-            questions, model, db, demo.TODAY, pause=args.pause, checker=_checker(args)
+            questions,
+            model,
+            db,
+            demo.TODAY,
+            pause=args.pause,
+            checker=_checker(args),
+            two_step=args.two_step,
         ):
             results.append(result)
             print(
@@ -150,6 +164,7 @@ def _ask_eval(args: argparse.Namespace) -> int:
         print(error, file=sys.stderr)
         return 2
     name = model.model + (f", checked by {args.checker}" if args.checker else "")
+    name += ", two-step on" if args.two_step else ""
     text = ask_evaluation.report(results, name)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -333,6 +348,12 @@ def main(argv: list[str] | None = None) -> int:
     ask_measure.add_argument("--pause", type=float, default=0.5, help="seconds to rest in between")
     ask_measure.add_argument("--out", type=Path, help="also write the report to this file")
     ask_measure.set_defaults(run=_ask_eval)
+    for command in (question, ask_measure):
+        command.add_argument(
+            "--two-step",
+            action="store_true",
+            help="let a question be split into two queries (measured separately, off by default)",
+        )
 
     summary = commands.add_parser("brief", help="what needs attention today, no model involved")
     summary.add_argument("--db", type=Path, default=DEMO_DB, help="where the demo database lives")

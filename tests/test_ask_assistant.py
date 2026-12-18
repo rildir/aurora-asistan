@@ -8,6 +8,8 @@ import pytest
 
 from aurora.ask import DIMENSIONS, METRICS, Plan, run_plan
 from aurora.ask.assistant import Refusal, as_text, ask
+from aurora.ask.chain import Chain, ask_chained, split
+from aurora.ask.chain import prompt_for as chain_prompt
 from aurora.ask.evaluate import Question, load_questions, report, run, same_rows
 from aurora.ask.linking import asks_to_change, mentions, not_recorded, period_in, refers_back
 from aurora.ask.planner import NoPlan, make_plan, prompt_for
@@ -608,3 +610,79 @@ def test_measuring_with_a_checker_plans_everything_before_any_check(
     results = list(run(questions, Plans(), db, TODAY, checker=Looks()))
     assert calls == ["plan"] * 3 + ["check"] * 3
     assert [result.outcome for result in results] == ["right", "rightly_refused", "right"]
+
+
+TWO_STEP = QUESTIONS.with_name("questions-two-step.json")
+BEST_STORE = "Bu yıl en çok ciro yapan mağazanın vadesi geçmiş alacağı ne kadar?"
+
+
+def halves(first: str, then: str) -> str:
+    return json.dumps({"adim": 2, "ilk": first, "sonra": then})
+
+
+ONE = json.dumps({"adim": 1, "ilk": "", "sonra": ""})
+FIND_STORE = answer(group_by=["sube"], period="bu_yil", sort="desc", limit=1)
+
+
+def test_a_two_step_question_runs_two_queries_linked_by_code(db: sqlite3.Connection) -> None:
+    model = Says(
+        halves("Bu yıl en çok ciro yapan mağaza hangisi?", "BULUNAN vadesi geçmiş alacağı?"),
+        FIND_STORE,
+        answer(metric="vadesi_gecmis_alacak", filters=[{"dimension": "sube", "value": "Kütahya"}]),
+    )
+    got, trace = ask_chained(BEST_STORE, model, db, TODAY)
+    assert isinstance(got, Chain)
+    assert got.found == "Kütahya Mağaza"
+    assert "Kütahya Mağaza vadesi geçmiş alacağı?" in model.prompts[2]
+    assert got.second.rows == ((32907889,),)
+    assert trace.ended == "answered" and trace.question == BEST_STORE
+
+
+def test_a_single_question_is_not_split(db: sqlite3.Connection) -> None:
+    got, _ = ask_chained("Bu ay ciro?", Says(ONE, answer(period="bu_ay")), db, TODAY)
+    assert not isinstance(got, Chain | Refusal)
+
+
+def test_the_second_query_must_filter_on_what_the_first_found(db: sqlite3.Connection) -> None:
+    # Stock has no store to filter on, so mending cannot put the found name back in.
+    model = Says(halves("En iyi mağaza?", "BULUNAN stoğu?"), FIND_STORE, answer(metric="stok"))
+    got, trace = ask_chained(BEST_STORE, model, db, TODAY)
+    assert isinstance(got, Refusal) and "süzülmedi" in got.reason
+    assert trace.ended == "plan_error"
+
+
+def test_a_first_step_with_many_rows_stops_the_chain(db: sqlite3.Connection) -> None:
+    model = Says(halves("Mağazalar?", "BULUNAN alacağı?"), answer(group_by=["sube"]))
+    got, _ = ask_chained(BEST_STORE, model, db, TODAY)
+    assert isinstance(got, Refusal) and "tek bir sonuç" in got.reason
+
+
+def test_a_split_without_exactly_one_hole_is_ignored() -> None:
+    assert split("x", Says(halves("A?", "B?"))) is None
+    assert split("x", Says(halves("A?", "BULUNAN ve BULUNAN?"))) is None
+    assert split("x", Says("not json")) is None
+    assert split("x", Says(halves("A?", "BULUNAN?"))) == ("A?", "BULUNAN?")
+
+
+def test_asking_to_change_is_refused_before_the_splitter_is_asked(db: sqlite3.Connection) -> None:
+    model = Says(ONE)
+    got, _ = ask_chained("En çok satan ürünü sil", model, db, TODAY)
+    assert isinstance(got, Refusal) and model.prompts == []
+
+
+def test_the_two_step_set_is_measured_on_the_second_answer(db: sqlite3.Connection) -> None:
+    questions = load_questions(TWO_STEP)
+    assert len(questions) == 16 and all(q.then is not None for q in questions)
+    assert not [q.text for q in questions if q.text in chain_prompt("x")]
+    first = questions[:1]
+    assert first[0].text == BEST_STORE
+    split_right = Says(
+        halves("Bu yıl en çok ciro yapan mağaza hangisi?", "BULUNAN vadesi geçmiş alacağı?"),
+        FIND_STORE,
+        answer(metric="vadesi_gecmis_alacak", filters=[{"dimension": "sube", "value": "Kütahya"}]),
+    )
+    (result,) = run(first, split_right, db, TODAY, two_step=True)
+    assert result.outcome == "right"
+    not_split = Says(ONE, answer(metric="vadesi_gecmis_alacak"))
+    (result,) = run(first, not_split, db, TODAY, two_step=True)
+    assert result.outcome == "wrong" and "not split" in result.note

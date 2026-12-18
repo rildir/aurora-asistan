@@ -6,7 +6,7 @@ and the query that produced it.
 It runs on your own computer with [Ollama](https://ollama.com) and a small open model. Nothing
 leaves the machine. The company in the demo, Aurora Dağıtım, is made up.
 
-This is an early version that I'm building in the open.
+Everything here is measured on question sets I wrote myself. What it gets wrong is listed below.
 
 ## Demo
 
@@ -196,8 +196,8 @@ If the page says it cannot reach the model: on Windows and macOS with Docker Des
 just work. On Linux, Ollama has to listen on more than localhost (`OLLAMA_HOST=0.0.0.0 ollama
 serve`), or you point the container somewhere else with `OLLAMA_HOST=http://<address>:11434 docker
 compose up`. CI builds the image, starts it, opens the page and asks one question with no model
-behind it. What I have not run is the container talking to a real Ollama on a Windows or Linux
-machine, so that part is untested.
+behind it. I have also run it on Windows with Docker Desktop and Ollama on the host, and asked
+questions through the page (that is the demo above). Linux with a host Ollama is untested.
 
 The tests need no model:
 

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-weight:200 800;src:url(fonts/bricolage-grotesque-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Bricolage Grotesque";font-weight:200 800;src:url(fonts/bricolage-grotesque-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02AF,U+1E00-1EFF}
+@font-face{font-family:"JetBrains Mono";font-weight:400;src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:"JetBrains Mono";font-weight:400;src:url(fonts/jetbrains-mono-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-02AF}
+@font-face{font-family:"JetBrains Mono";font-weight:500;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:"JetBrains Mono";font-weight:500;src:url(fonts/jetbrains-mono-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-02AF}
+@font-face{font-family:"JetBrains Mono";font-weight:700;src:url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:"JetBrains Mono";font-weight:700;src:url(fonts/jetbrains-mono-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-02AF}
+:root{--counter:#F5B800;--counter-deep:#D99E00;--ink:#17130A;--paper:#FFFDF7;--faded:#6B6456;--void:#B3261E;
+ --display:"Bricolage Grotesque",sans-serif;--print:"JetBrains Mono",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--counter)}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--counter);color:var(--ink);font-family:var(--display)}
+.scene{position:absolute;inset:0;visibility:hidden}
+.dark{background:var(--ink);color:var(--counter)}
+.brand{position:absolute;left:64px;top:38px;font:800 24px var(--display);letter-spacing:-.01em}
+.rv{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
+.rv>span{display:inline-block;will-change:transform}
+.hook{position:absolute;left:64px;top:170px;font:800 150px/0.98 var(--display);letter-spacing:-.045em}
+.hooksub{position:absolute;left:70px;top:520px;font:500 28px/1.3 var(--print)}
+.q{position:absolute;font:700 54px/1.08 var(--display);letter-spacing:-.03em;padding-bottom:14px}
+.q .rule{position:absolute;left:0;bottom:0;height:5px;background:currentColor;width:100%;transform-origin:left}
+.caret{display:inline-block;width:.09em;height:.82em;background:currentColor;vertical-align:-.06em;margin-left:.05em}
+.tr{position:absolute;font:400 21px/1.4 var(--print);color:var(--ink);opacity:.8}
+.cap{position:absolute;font:800 70px/1.0 var(--display);letter-spacing:-.04em}
+.slot{position:absolute;height:16px;border-radius:8px;background:var(--ink)}
+.dark .slot{background:#000}
+.holder{position:absolute;transform-origin:top left}
+/* the app's own slip, copied from src/aurora/web/index.html */
+.slip{width:360px;background:var(--paper);color:var(--ink);font:400 14.5px/1.55 var(--print);font-variant-ligatures:none;padding:22px 22px 34px;position:relative;overflow:hidden;
+ clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),97.5% 100%,95% calc(100% - 8px),92.5% 100%,90% calc(100% - 8px),87.5% 100%,85% calc(100% - 8px),82.5% 100%,80% calc(100% - 8px),77.5% 100%,75% calc(100% - 8px),72.5% 100%,70% calc(100% - 8px),67.5% 100%,65% calc(100% - 8px),62.5% 100%,60% calc(100% - 8px),57.5% 100%,55% calc(100% - 8px),52.5% 100%,50% calc(100% - 8px),47.5% 100%,45% calc(100% - 8px),42.5% 100%,40% calc(100% - 8px),37.5% 100%,35% calc(100% - 8px),32.5% 100%,30% calc(100% - 8px),27.5% 100%,25% calc(100% - 8px),22.5% 100%,20% calc(100% - 8px),17.5% 100%,15% calc(100% - 8px),12.5% 100%,10% calc(100% - 8px),7.5% 100%,5% calc(100% - 8px),2.5% 100%,0 calc(100% - 8px))}
+.asked{margin:0 0 2px;color:var(--faded)}
+.cut{border:0;border-top:1.5px dashed var(--ink);margin:14px 0;opacity:.55}
+.measure{font:800 25px/1.15 var(--display);letter-spacing:-.02em;margin:0 0 4px}
+.meaning{margin:0 0 12px;color:var(--faded);font-size:13.5px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 16px}
+dt{color:var(--faded)}dd{margin:0;text-align:right;font-weight:500}
+.line{display:flex;gap:8px;align-items:baseline}
+.line .dots{flex:1;min-width:12px;border-bottom:1.5px dotted var(--faded);transform:translateY(-4px)}
+.line .amount{font-weight:700;white-space:nowrap}
+.bar{height:7px;margin-top:4px;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 4px)}
+.foot{color:var(--faded);font-size:13px;margin:0}
+.how{margin-top:10px;font:500 13px var(--print);text-decoration:underline;text-underline-offset:3px;display:block}
+pre{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 12px/1.5 var(--print);color:var(--faded)}
+.source{margin:0 0 10px;color:var(--faded);font-size:13px}
+.said{margin:0;font:650 19px/1.35 var(--display);letter-spacing:-.01em}
+blockquote{margin:0;padding-left:12px;border-left:3px solid var(--ink)}
+blockquote p{margin:0}
+.passage{margin:6px 0 0;font:400 12px/1.5 var(--print);color:var(--faded)}
+.slip.day{width:400px}
+.finding{border-top:1.5px dashed rgba(23,19,10,.55)}
+.finding>div{display:flex;gap:12px;align-items:baseline;padding:12px 0;font:700 17px/1.3 var(--display);letter-spacing:-.01em}
+.finding>div>span:first-child{flex:1}
+.finding .mark{font:700 17px var(--print);background:none}
+.reason{margin:0;font-size:15px}
+.mk{background:linear-gradient(var(--counter),var(--counter)) no-repeat left/0% 100%;color:var(--ink);padding:0 2px;margin:0 -2px}
+.tag{position:absolute;font:500 22px/1.3 var(--print);color:var(--paper)}
+.end{position:absolute;left:64px;top:92px;font:800 168px/0.95 var(--display);letter-spacing:-.05em}
+.facts{position:absolute;left:68px;right:64px;top:440px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:36px}
+.fact{border-top:5px solid var(--ink);padding-top:14px}
+.fact b{display:block;font:800 66px/1 var(--display);letter-spacing:-.04em}
+.fact span{display:block;font:500 20px/1.35 var(--print);margin-top:8px}
+.url{position:absolute;left:68px;bottom:44px;font:700 24px var(--print)}
+.note{position:absolute;right:64px;bottom:46px;font:400 17px var(--print);opacity:.8;text-align:right}
+#wipe{position:absolute;top:0;left:0;width:1280px;height:720px;transform:translateX(-101%);z-index:9}
+</style></head>
+<body>
+<div id="stage">
+
+<!-- A: hook -->
+<section class="scene" id="A">
+  <div class="brand">Aurora Asistan</div>
+  <div class="hook">
+    <span class="rv" data-at="0.15"><span>Ask the company</span></span>
+    <span class="rv" data-at="0.42"><span>a question.</span></span>
+  </div>
+  <div class="hooksub"><span class="rv" data-at="1.15"><span>Sales, stock, invoices, house rules. In plain Turkish.</span></span></div>
+</section>
+
+<!-- B: a records question -->
+<section class="scene" id="B">
+  <div class="brand">Aurora Asistan</div>
+  <div class="q" style="left:64px;top:128px;width:580px"><span class="type" data-at="0.15" data-cps="34" data-text="Bu ay hangi mağaza en çok ciro yaptı?"></span><i class="rule" data-at="0.1"></i></div>
+  <div class="tr" style="left:66px;top:282px"><span class="rv" data-at="1.25"><span>“Which store sold the most this month?”</span></span></div>
+  <div class="cap" style="left:62px;top:392px">
+    <span class="rv" data-at="2.2"><span>A real number.</span></span>
+    <span class="rv" data-at="3.25"><span>And the query</span></span>
+    <span class="rv" data-at="3.37"><span>behind it.</span></span>
+  </div>
+  <div class="slot" style="left:716px;top:40px;width:540px"></div>
+  <div class="holder" id="hB" style="left:692px;top:48px" data-scale="1.4" data-rot="0">
+    <div class="slip" style="width:430px" data-at="1.35">
+      <p class="asked">Bu ay hangi mağaza en çok ciro yaptı?</p><hr class="cut">
+      <p class="measure">Satış cirosu</p>
+      <p class="meaning">Tamamlanan satış siparişlerinin tutarı. Mağaza satışları, mekanlar dahil değil.</p>
+      <dl><dt>Dönem</dt><dd>Aralık 2026 (1-13)</dd></dl><hr class="cut">
+      <div class="line"><span class="name"><span class="mk" data-at="2.3">Kütahya Mağaza</span></span><span class="dots"></span><span class="amount"><span class="mk" data-at="2.45">438.000,50 TL</span></span></div>
+      <div class="bar"></div><hr class="cut">
+      <p class="foot">1 satır, 2 sn</p>
+      <span class="how">Nasıl hesaplandı?</span>
+      <pre><span class="mk" data-at="3.35" data-dur="0.9">SELECT b.name, sum(l.quantity * l.unit_price_kurus) AS deger FROM sales_lines l JOIN sales_orders o ON o.id = l.order_id JOIN products p ON p.id = l.product_id JOIN customers c ON c.id = o.customer_id JOIN branches b ON b.id = o.branch_id WHERE o.status = 'tamamlandi' AND o.order_date BETWEEN :start AND :end GROUP BY b.name ORDER BY deger desc, b.name LIMIT 1</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- C: a rules question -->
+<section class="scene" id="C">
+  <div class="brand" style="left:auto;right:64px">Aurora Asistan</div>
+  <div class="slot" style="left:24px;top:40px;width:540px"></div>
+  <div class="holder" id="hC" style="left:42px;top:48px" data-scale="1.4">
+    <div class="slip" style="width:430px" data-at="1.55">
+      <p class="asked">Geç ödenen faturaya aylık ne kadar faiz biner?</p><hr class="cut">
+      <p class="source">Kural: Ödeme ve Vade Koşulları, Gecikme</p>
+      <p class="said">Vadesi geçen faturalara aylık <span class="mk" data-at="2.45">%2,5</span> oranında gecikme faizi uygulanır. Bu faiz, fatura vadesinin gecikmesi durumunda her ay hesaplanır.</p><hr class="cut">
+      <blockquote><p><span class="mk" data-at="3.3" data-dur="0.7">Vadesi geçen faturalara aylık %2,5 gecikme faizi işletilir.</span></p></blockquote><hr class="cut">
+      <p class="foot">3 sn</p>
+      <span class="how">Kuralın tamamı</span>
+      <p class="passage"><span class="mk" data-at="3.3" data-dur="0.7">Vadesi geçen faturalara aylık %2,5 gecikme faizi işletilir</span>. Vadesi 60 günü aşan faturası bulunan müşteriye, borç kapanana kadar yeni sevkiyat yapılmaz. Bu kararı yalnızca finans müdürü kaldırabilir.</p>
+    </div>
+  </div>
+  <div class="q" style="left:640px;top:128px;width:580px;font-size:48px"><span class="type" data-at="0.15" data-cps="36" data-text="Geç ödenen faturaya aylık ne kadar faiz biner?"></span><i class="rule" data-at="0.1"></i></div>
+  <div class="tr" style="left:642px;top:308px;width:580px"><span class="rv" data-at="1.45"><span>“How much monthly interest on a late invoice?”</span></span></div>
+  <div class="cap" style="left:638px;top:420px">
+    <span class="rv" data-at="2.35"><span>House rules,</span></span>
+    <span class="rv" data-at="3.2"><span>quoted word</span></span>
+    <span class="rv" data-at="3.32"><span>for word.</span></span>
+  </div>
+</section>
+
+<!-- D: the morning slip -->
+<section class="scene dark" id="D">
+  <div class="brand">Aurora Asistan</div>
+  <div class="cap" style="left:62px;top:170px;font-size:84px;width:600px">
+    <span class="rv" data-at="0.3"><span>Before you ask,</span></span>
+    <span class="rv" data-at="0.75"><span style="color:var(--paper)">it has already</span></span>
+    <span class="rv" data-at="0.87"><span style="color:var(--paper)">looked.</span></span>
+  </div>
+  <div class="tag" style="left:66px;top:520px;width:560px"><span class="rv" data-at="2.3"><span>Every morning it runs fixed checks<br>and prints what needs attention.</span></span></div>
+  <div class="slot" style="left:668px;top:40px;width:588px"></div>
+  <div class="holder" style="left:686px;top:48px" data-scale="1.38">
+    <div class="slip day" data-at="1.1" data-pdur="0.7">
+      <p class="asked">Gün başı fişi, 13 Aralık 2026</p><hr class="cut">
+      <p class="measure">Bakılacak 4 konu</p>
+      <p class="meaning">Sormadan önce bilmek isteyeceklerin. Bunları model değil, sabit sorgular buldu.</p>
+      <div class="finding"><div><span>3 ürün asgari stoğun altında</span><span class="mark">+</span></div></div>
+      <div class="finding"><div><span>71 müşteride vadesi geçmiş <span class="mk" data-at="2.2">1.376.835,03 TL</span> alacak var</span><span class="mark">+</span></div></div>
+      <div class="finding"><div><span>1 üründe alış fiyatı son 90 günde %10 veya daha fazla arttı</span><span class="mark">+</span></div></div>
+      <div class="finding"><div><span>3 faturanın tutarı siparişiyle uyuşmuyor</span><span class="mark">+</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- E: end card -->
+<section class="scene" id="E">
+  <div class="end">
+    <span class="rv" data-at="0.3"><span>Aurora</span></span>
+    <span class="rv" data-at="0.42"><span>Asistan</span></span>
+  </div>
+  <div class="facts">
+    <div class="fact" data-at="1.0"><b>46 / 47</b><span>data questions answered right</span></div>
+    <div class="fact" data-at="1.18"><b>140 / 141</b><span>questions sent the right way</span></div>
+    <div class="fact" data-at="1.36"><b>100% local</b><span>small models, one laptop GPU</span></div>
+  </div>
+  <div class="url"><span class="rv" data-at="1.8"><span>github.com/rildir/aurora-asistan</span></span></div>
+  <div class="note"><span class="rv" data-at="1.95"><span>Real answers from a run on my laptop.<br>Measured on my own question sets.</span></span></div>
+</section>
+
+<div id="wipe"></div>
+</div>
+<script>
+const SC=[["A",0,2.9],["B",2.9,5.4],["C",8.3,5.2],["D",13.5,4.0],["E",17.5,4.5]];
+const TOTAL=22.0;
+// wipes: [time of midpoint, colour]
+const WIPES=[[2.9,"#17130A"],[8.3,"#FFFDF7"],[13.5,"#17130A"],[17.5,"#F5B800"],[22.0,"#17130A"],[0,"#17130A"]];
+const cl=x=>Math.max(0,Math.min(1,x));
+const P=(t,a,d)=>cl((t-a)/d);
+const outExpo=x=>x>=1?1:1-Math.pow(2,-10*x);
+const outCubic=x=>1-Math.pow(1-x,3);
+const inOut=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const slips=[...document.querySelectorAll(".slip")];
+function prep(){
+  slips.forEach(s=>{s.dataset.h=s.offsetHeight;});
+  document.querySelectorAll(".holder").forEach(h=>{
+    const sl=h.querySelector(".slip"),top=parseFloat(h.style.top);
+    const k=Math.min(+h.dataset.scale||1,(700-top)/sl.offsetHeight);
+    h.style.transform=`scale(${k})`;
+    const slot=h.previousElementSibling;
+    if(slot&&slot.classList.contains("slot")){slot.style.left=(parseFloat(h.style.left)-18)+"px";slot.style.width=(sl.offsetWidth*k+36)+"px";}
+  });
+}
+function render(T){
+  T=((T%TOTAL)+TOTAL)%TOTAL;
+  for(const [id,start,len] of SC){
+    const el=document.getElementById(id);const on=T>=start&&T<start+len;
+    el.style.visibility=on?"visible":"hidden"; if(!on) continue;
+    const t=T-start;
+    el.querySelectorAll(".rv").forEach(r=>{
+      const e=outExpo(P(t,+r.dataset.at,0.7));
+      r.firstElementChild.style.transform=`translateY(${(1-e)*112}%)`;});
+    el.querySelectorAll(".type").forEach(x=>{
+      const txt=x.dataset.text,n=Math.floor(cl((t-+x.dataset.at)*+x.dataset.cps/txt.length)*txt.length);
+      const done=n>=txt.length; const blink=done?(Math.floor(t*2.5)%2===0):true;
+      x.innerHTML=txt.slice(0,n).replace(/</g,"&lt;")+`<span class="caret" style="opacity:${blink?1:0}"></span>`;});
+    el.querySelectorAll(".rule").forEach(x=>{x.style.transform=`scaleX(${outExpo(P(t,+x.dataset.at,0.6))})`;});
+    el.querySelectorAll(".slip").forEach(s=>{
+      const p=P(t,+s.dataset.at,+(s.dataset.pdur||0.6)); const st=Math.floor(p*16)/16;
+      s.style.height=(st* +s.dataset.h)+"px"; s.style.paddingBottom=st>0?"":"0"; s.style.display=st>0?"":"none";});
+    el.querySelectorAll(".mk").forEach(m=>{
+      const e=inOut(P(t,+m.dataset.at,+(m.dataset.dur||0.35)));
+      m.style.backgroundSize=`${e*100}% 100%`;});
+    el.querySelectorAll(".fact").forEach(f=>{
+      const e=outExpo(P(t,+f.dataset.at,0.7));
+      f.style.clipPath=`inset(0 ${(1-e)*100}% 0 0)`; f.style.transform=`translateY(${(1-e)*18}px)`;});
+  }
+  const w=document.getElementById("wipe"); let x=-101,col="#17130A";
+  for(const [mid,c] of WIPES){
+    const d=0.34; let dt=T-mid;
+    if(dt>=-d&&dt<=d){x=-101+inOut((dt+d)/(2*d))*202;col=c;}
+  }
+  w.style.background=col; w.style.transform=`translateX(${x}%)`;
+}
+document.fonts.ready.then(()=>{prep();window.READY=true;render(0);});
+</script>
+</body></html>

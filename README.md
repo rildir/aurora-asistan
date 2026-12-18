@@ -10,12 +10,12 @@ Everything here is measured on question sets I wrote myself. What it gets wrong 
 
 ## Demo
 
-![Six steps: a question about the records, the query behind it, a question about the rules with the quoted sentence, a refused delete, and a question with no answer](docs/media/aurora-demo.gif)
+![A question about the records answered with a number and its SQL, a question about the rules answered with the quoted sentence, and the morning slip](docs/media/aurora-demo.gif)
 
-Screenshots from a run on my laptop, with Ollama and `gemma3:4b` answering through the page. The card that says
-"Cevaplanamadı" next to the rule answer is a real miss: the wedding deposit rule is in the
-documents and the small model did not find it. It is one of the three wrong refusals in the
-[document run](docs/eval/2026-12-15-docs-second-run.md). The same frames as a slideshow video: [docs/media/aurora-demo.mp4](docs/media/aurora-demo.mp4).
+The answers in this clip are what the page gave on my laptop, with Ollama and `gemma3:4b`. I typeset them
+again with the page's own styles so I could animate them, the text is unchanged. It shows the good cases.
+The misses are in the numbers below. Same clip as a video: [docs/media/aurora-demo.mp4](docs/media/aurora-demo.mp4).
+The animation is one HTML page, [docs/media/promo/promo.html](docs/media/promo/promo.html).
 
 ## How it fits together
 

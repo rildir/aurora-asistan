@@ -15,7 +15,7 @@ This is an early version that I'm building in the open.
 Recorded on my laptop, with Ollama and `gemma3:4b` answering through the page. The card that says
 "Cevaplanamadı" next to the rule answer is a real miss: the wedding deposit rule is in the
 documents and the small model did not find it. It is one of the three wrong refusals in the
-[document run](docs/eval/2026-12-15-docs-second-run.md). A longer version: [docs/media/aurora-demo.mp4](docs/media/aurora-demo.mp4).
+[document run](docs/eval/2026-12-15-docs-second-run.md). The same as a video: [docs/media/aurora-demo.mp4](docs/media/aurora-demo.mp4).
 
 ## How it fits together
 

@@ -12,10 +12,10 @@ Everything here is measured on question sets I wrote myself. What it gets wrong 
 
 ![Six steps: a question about the records, the query behind it, a question about the rules with the quoted sentence, a refused delete, and a question with no answer](docs/media/aurora-demo.gif)
 
-Recorded on my laptop, with Ollama and `gemma3:4b` answering through the page. The card that says
+Screenshots from a run on my laptop, with Ollama and `gemma3:4b` answering through the page. The card that says
 "Cevaplanamadı" next to the rule answer is a real miss: the wedding deposit rule is in the
 documents and the small model did not find it. It is one of the three wrong refusals in the
-[document run](docs/eval/2026-12-15-docs-second-run.md). The same as a video: [docs/media/aurora-demo.mp4](docs/media/aurora-demo.mp4).
+[document run](docs/eval/2026-12-15-docs-second-run.md). The same frames as a slideshow video: [docs/media/aurora-demo.mp4](docs/media/aurora-demo.mp4).
 
 ## How it fits together
 

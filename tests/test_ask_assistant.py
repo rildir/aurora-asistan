@@ -651,10 +651,23 @@ def test_the_second_query_must_filter_on_what_the_first_found(db: sqlite3.Connec
     assert trace.ended == "plan_error"
 
 
-def test_a_first_step_with_many_rows_stops_the_chain(db: sqlite3.Connection) -> None:
-    model = Says(halves("Mağazalar?", "BULUNAN alacağı?"), answer(group_by=["sube"]))
-    got, _ = ask_chained(BEST_STORE, model, db, TODAY)
-    assert isinstance(got, Refusal) and "tek bir sonuç" in got.reason
+def test_a_first_step_with_many_rows_means_it_was_one_question(db: sqlite3.Connection) -> None:
+    by_store = answer(group_by=["sube"])
+    model = Says(halves("Mağazalar?", "BULUNAN cirosu?"), by_store, by_store)
+    got, _ = ask_chained("Mağazalara göre ciro?", model, db, TODAY)
+    assert not isinstance(got, Chain | Refusal) and len(got.rows) > 1
+    assert model.prompts[2].rstrip().endswith("Soru: Mağazalara göre ciro?\nPlan:")
+
+
+def test_a_second_half_that_asks_nothing_new_means_it_was_one_question(
+    db: sqlite3.Connection,
+) -> None:
+    most = answer(metric="iptal_sayisi", group_by=["sube"], sort="desc", limit=1)
+    there = answer(metric="iptal_sayisi", filters=[{"dimension": "sube", "value": "Kütahya"}])
+    model = Says(halves("En çok iptal olan şube?", "BULUNAN iptal sayısı?"), most, there, most)
+    got, _ = ask_chained("En çok iptal hangi şubede oldu?", model, db, TODAY)
+    assert not isinstance(got, Chain | Refusal)
+    assert got.plan.group_by == ("sube",) and len(got.rows) == 1
 
 
 def test_a_split_without_exactly_one_hole_is_ignored() -> None:

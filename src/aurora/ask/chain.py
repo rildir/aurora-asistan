@@ -3,7 +3,8 @@
 One model call splits the question, or says it is a single question. Each half then goes down
 the usual path, with all of its checks. The model never sees a result: code takes the one row the
 first half found, writes its name into the second half, and checks afterwards that the second
-query really filtered on that name. If any link is missing, it refuses.
+query really filtered on that name. If that link is missing, it refuses. If the split does not
+look like two real steps, the question is answered as the single question it probably is.
 """
 
 import json
@@ -14,6 +15,7 @@ from typing import Any
 
 from aurora.ask.assistant import Refusal, Trace, ask_traced
 from aurora.ask.linking import asks_to_change, refers_back
+from aurora.ask.planner import FILTERABLE
 from aurora.ask.query import Answer
 from aurora.llm import TextModel
 
@@ -121,11 +123,16 @@ def ask_chained(
     def refuse(reason: str, trace: Trace) -> tuple[Refusal, Trace]:
         return Refusal(reason), Trace(question, "plan_error", trace.picked, reason=reason)
 
-    first, first_trace = ask_traced(halves[0], model, db, today)
-    if isinstance(first, Refusal):
-        return refuse("İlk adımı cevaplayamadım. " + first.reason, first_trace)
-    if len(first.plan.group_by) != 1 or len(first.rows) != 1:
-        return refuse("İlk adım tek bir sonuç vermedi, ikinci adıma geçmedim.", first_trace)
+    # A splitter that is too eager is the main risk: most questions are one question. So every
+    # sign that this was not really two steps sends the question back down the single path.
+    first, _ = ask_traced(halves[0], model, db, today)
+    if (
+        isinstance(first, Refusal)
+        or len(first.rows) != 1
+        or len(first.plan.group_by) != 1
+        or first.plan.group_by[0] not in FILTERABLE
+    ):
+        return ask_traced(question, model, db, today)
     found = str(first.rows[0][0])
     second, second_trace = ask_traced(halves[1].replace(HOLE, found), model, db, today)
     if isinstance(second, Refusal):
@@ -134,5 +141,9 @@ def ask_chained(
         )
     if found not in second.params.values():
         return refuse(f"İkinci sorgu '{found}' ile süzülmedi, sonucu göstermiyorum.", second_trace)
+    if (second.plan.metric, second.plan.period) == (first.plan.metric, first.plan.period):
+        # "Which store had the most cancellations?" split into "which store" and "how many
+        # there": the second half asks nothing new, the question wanted the store.
+        return ask_traced(question, model, db, today)
     trace = Trace(question, "answered", second_trace.picked, second.plan, len(second.rows))
     return Chain(first, found, second), trace

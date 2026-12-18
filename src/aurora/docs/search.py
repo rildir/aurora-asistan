@@ -63,6 +63,10 @@ def _cosine(a: Sequence[float], b: Sequence[float]) -> float:
     return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)) or 1.0)
 
 
+def passage_key(made_by: str, text: str) -> str:
+    return hashlib.sha256(f"{made_by}\n{text}".encode()).hexdigest()
+
+
 class Vectors:
     """The embedding of every passage, kept in a file so a passage is embedded once."""
 
@@ -76,7 +80,7 @@ class Vectors:
     def of(self, texts: Sequence[str]) -> list[list[float]]:
         # The embedder's name is part of the key: vectors from two models cannot be compared.
         made_by = str(getattr(self.embedder, "model", ""))
-        keys = [hashlib.sha256(f"{made_by}\n{text}".encode()).hexdigest() for text in texts]
+        keys = [passage_key(made_by, text) for text in texts]
         new = {key: text for key, text in zip(keys, texts, strict=True) if key not in self._known}
         if new:
             embedded = self.embedder.embed(list(new.values()))
@@ -86,12 +90,16 @@ class Vectors:
                 self.cache.write_text(json.dumps(self._known), encoding="utf-8")
         return [self._known[key] for key in keys]
 
+    def nearest(self, texts: Sequence[str], question: str) -> list[int]:
+        """Indexes into `texts`, closest to the question first."""
+        stored = self.of(texts)
+        (asked,) = self.embedder.embed([question])
+        scores = [(_cosine(asked, vector), index) for index, vector in enumerate(stored)]
+        return [index for _, index in sorted(scores, key=lambda pair: (-pair[0], pair[1]))]
+
 
 def by_meaning(chunks: Sequence[Chunk], question: str, vectors: Vectors) -> list[int]:
-    stored = vectors.of([chunk.searchable for chunk in chunks])
-    (asked,) = vectors.embedder.embed([question])
-    scores = [(_cosine(asked, vector), index) for index, vector in enumerate(stored)]
-    return [index for _, index in sorted(scores, key=lambda pair: (-pair[0], pair[1]))]
+    return vectors.nearest([chunk.searchable for chunk in chunks], question)
 
 
 def merged(rankings: Sequence[Sequence[int]]) -> list[int]:

@@ -319,3 +319,22 @@ def test_a_clock_time_written_with_a_colon_is_the_same_figure() -> None:
         answer="Cumartesi 09:00 ile 13:00 arası teslimat var.",
     )
     assert isinstance(answer("Cumartesi dağıtım var mı?", found, model), DocAnswer)
+
+
+def test_qdrant_ranks_like_the_file_and_embeds_each_passage_once() -> None:
+    qdrant_client = pytest.importorskip("qdrant_client")
+    from aurora.docs.qdrant_store import QdrantVectors
+
+    client = qdrant_client.QdrantClient(":memory:")
+    embedder = CountsWords()
+    store = QdrantVectors(embedder, client)
+    for question in ("kapora ne kadar", "iade süresi", "palet geri gelmezse"):
+        ours = search(CHUNKS, question, "meaning", Vectors(CountsWords()), top=1)
+        theirs = search(CHUNKS, question, "meaning", store, top=3)
+        # The toy embedder makes ties, and the two stores may break them differently.
+        assert ours[0].section in [chunk.section for chunk in theirs]
+    assert [len(call) for call in embedder.calls] == [32, 1, 1, 1]
+
+    again = CountsWords()
+    search(CHUNKS, "stok", "meaning", QdrantVectors(again, client))
+    assert [len(call) for call in again.calls] == [1]

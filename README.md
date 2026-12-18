@@ -218,6 +218,21 @@ measured with the local models. I have tested this path against a fake server on
 a paid API, so I can't say how a hosted model scores on my question sets. Changing the embedder
 means the document vectors are built again on the next question.
 
+### With a vector database
+
+The passage vectors live in a JSON file by default. There are 32 passages, and a file with a
+loop over it is the right size for that. If you want them in Qdrant anyway:
+
+```
+pip install -e ".[qdrant]"
+AURORA_VECTORS=qdrant
+QDRANT_URL=http://localhost:6333
+```
+
+Without `QDRANT_URL` it uses Qdrant's local mode and keeps its files in `.aurora/qdrant`. Each
+embedding model gets its own collection. A test checks that it finds the same passages as the
+file. The document numbers above were measured with the file, not with Qdrant.
+
 The tests need no model:
 
 ```
@@ -244,7 +259,7 @@ pytest
 - [x] Routing, measured (140 of 141, second run)
 - [x] One command to run it: `docker compose up --build`, Ollama stays on your machine
 - [x] A second provider: any server with the OpenAI API. Tested against a fake server, not measured
-- [ ] A vector database for the passages instead of a file
+- [x] Qdrant for the passages as an option. The file stays the default, 32 passages do not need more
 - [ ] Questions that need two queries ("the store that fell the most, and what it is owed")
 
 ## The invoice reader

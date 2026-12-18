@@ -22,6 +22,7 @@ from aurora.ask import journal
 from aurora.ask.assistant import Refusal, as_text, ask
 from aurora.ask.query import open_read_only
 from aurora.docs import evaluate as docs_evaluation
+from aurora.docs import qdrant_store
 from aurora.docs.answer import DocAnswer, answer
 from aurora.docs.chunks import load as load_docs
 from aurora.docs.library import Library
@@ -178,6 +179,12 @@ VECTORS = Path(".aurora/doc-vectors.json")
 def _vectors(args: argparse.Namespace) -> Vectors | None:
     if args.search == "words":
         return None
+    return _store(args)
+
+
+def _store(args: argparse.Namespace) -> Vectors:
+    if qdrant_store.wanted():
+        return qdrant_store.QdrantVectors(embedder(args.embedder), qdrant_store.connect())
     return Vectors(embedder(args.embedder), VECTORS)
 
 
@@ -273,7 +280,7 @@ def _serve(args: argparse.Namespace) -> int:
 
     rules = None
     if not args.no_docs:
-        vectors = Vectors(embedder(args.embedder), VECTORS)
+        vectors = _store(args)
         rules = Library(load_docs(args.docs), vectors)
     app = create_app(
         chat_model(args.model),

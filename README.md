@@ -12,9 +12,10 @@ Everything here is measured on question sets I wrote myself. What it gets wrong 
 
 ![A question about the records answered with a number and its SQL, a question about the rules answered with the quoted sentence, and the morning slip](docs/media/aurora-demo.gif)
 
-The answers in this clip are what the page gave on my laptop, with Ollama and `gemma3:4b`. I typeset them
-again with the page's own styles so I could animate them, the text is unchanged. It shows the good cases.
-The captions are in English, the questions and answers are in Turkish because the assistant is.
+The answers in this clip are what the page gave on my laptop, with Ollama and `gemma3:4b`. The
+assistant works in Turkish. For the clip I translated the questions and the answers into English
+and typeset them with the page's own styles. The numbers and the SQL are untouched. It shows the
+good cases.
 The misses are in the numbers below. Same clip as a video: [docs/media/aurora-demo.mp4](docs/media/aurora-demo.mp4).
 The animation is one HTML page, [docs/media/promo/promo.html](docs/media/promo/promo.html).
 

@@ -77,15 +77,14 @@ blockquote p{margin:0}
     <span class="rv" data-at="0.15"><span>Ask the company</span></span>
     <span class="rv" data-at="0.42"><span>a question.</span></span>
   </div>
-  <div class="hooksub"><span class="rv" data-at="1.15"><span>Sales, stock, invoices, house rules. Asked in plain Turkish.</span></span></div>
+  <div class="hooksub"><span class="rv" data-at="1.15"><span>Sales, stock, invoices, house rules. Asked in plain words.</span></span></div>
 </section>
 
 <!-- B: a records question -->
 <section class="scene" id="B">
   <div class="brand">Aurora Asistan</div>
-  <div class="q" style="left:64px;top:128px;width:580px"><span class="type" data-at="0.15" data-cps="34" data-text="Bu ay hangi mağaza en çok ciro yaptı?"></span><i class="rule" data-at="0.1"></i></div>
-  <div class="tr" style="left:66px;top:278px;width:580px"><span class="rv" data-at="1.25"><span>asked in Turkish: “Which store sold<br>the most this month?”</span></span></div>
-  <div class="cap" style="left:62px;top:392px">
+  <div class="q" style="left:64px;top:128px;width:580px"><span class="type" data-at="0.15" data-cps="34" data-text="Which store sold the most this month?"></span><i class="rule" data-at="0.1"></i></div>
+  <div class="cap" style="left:62px;top:350px">
     <span class="rv" data-at="2.2"><span>A real number.</span></span>
     <span class="rv" data-at="3.25"><span>And the query</span></span>
     <span class="rv" data-at="3.37"><span>behind it.</span></span>
@@ -93,14 +92,14 @@ blockquote p{margin:0}
   <div class="slot" style="left:716px;top:40px;width:540px"></div>
   <div class="holder" id="hB" style="left:692px;top:48px" data-scale="1.4" data-rot="0">
     <div class="slip" style="width:430px" data-at="1.35">
-      <p class="asked">Bu ay hangi mağaza en çok ciro yaptı?</p><hr class="cut">
-      <p class="measure">Satış cirosu</p>
-      <p class="meaning">Tamamlanan satış siparişlerinin tutarı. Mağaza satışları, mekanlar dahil değil.</p>
-      <dl><dt>Dönem</dt><dd>Aralık 2026 (1-13)</dd></dl><hr class="cut">
-      <div class="line"><span class="name"><span class="mk" data-at="2.3">Kütahya Mağaza</span></span><span class="dots"></span><span class="amount"><span class="mk" data-at="2.45">438.000,50 TL</span></span></div>
+      <p class="asked">Which store sold the most this month?</p><hr class="cut">
+      <p class="measure">Sales revenue</p>
+      <p class="meaning">Total of completed sales orders. Store sales only, venues not included.</p>
+      <dl><dt>Period</dt><dd>December 2026 (1-13)</dd></dl><hr class="cut">
+      <div class="line"><span class="name"><span class="mk" data-at="2.3">Kütahya Store</span></span><span class="dots"></span><span class="amount"><span class="mk" data-at="2.45">438.000,50 TL</span></span></div>
       <div class="bar"></div><hr class="cut">
-      <p class="foot">1 satır, 2 sn</p>
-      <span class="how">Nasıl hesaplandı?</span>
+      <p class="foot">1 row, 2 s</p>
+      <span class="how">How was it calculated?</span>
       <pre><span class="mk" data-at="3.35" data-dur="0.9">SELECT b.name, sum(l.quantity * l.unit_price_kurus) AS deger FROM sales_lines l JOIN sales_orders o ON o.id = l.order_id JOIN products p ON p.id = l.product_id JOIN customers c ON c.id = o.customer_id JOIN branches b ON b.id = o.branch_id WHERE o.status = 'tamamlandi' AND o.order_date BETWEEN :start AND :end GROUP BY b.name ORDER BY deger desc, b.name LIMIT 1</span></pre>
     </div>
   </div>
@@ -110,20 +109,19 @@ blockquote p{margin:0}
 <section class="scene" id="C">
   <div class="brand" style="left:auto;right:64px">Aurora Asistan</div>
   <div class="slot" style="left:24px;top:40px;width:540px"></div>
-  <div class="holder" id="hC" style="left:42px;top:48px" data-scale="1.4">
+  <div class="holder" id="hC" style="left:42px;top:48px" data-scale="1.24">
     <div class="slip" style="width:430px" data-at="1.55">
-      <p class="asked">Geç ödenen faturaya aylık ne kadar faiz biner?</p><hr class="cut">
-      <p class="source">Kural: Ödeme ve Vade Koşulları, Gecikme</p>
-      <p class="said">Vadesi geçen faturalara aylık <span class="mk" data-at="2.45">%2,5</span> oranında gecikme faizi uygulanır. Bu faiz, fatura vadesinin gecikmesi durumunda her ay hesaplanır.</p><hr class="cut">
-      <blockquote><p><span class="mk" data-at="3.3" data-dur="0.7">Vadesi geçen faturalara aylık %2,5 gecikme faizi işletilir.</span></p></blockquote><hr class="cut">
-      <p class="foot">3 sn</p>
-      <span class="how">Kuralın tamamı</span>
-      <p class="passage"><span class="mk" data-at="3.3" data-dur="0.7">Vadesi geçen faturalara aylık %2,5 gecikme faizi işletilir</span>. Vadesi 60 günü aşan faturası bulunan müşteriye, borç kapanana kadar yeni sevkiyat yapılmaz. Bu kararı yalnızca finans müdürü kaldırabilir.</p>
+      <p class="asked">How much interest on a late invoice per month?</p><hr class="cut">
+      <p class="source">Rule: Payment and Due Dates, Late payment</p>
+      <p class="said">Overdue invoices are charged <span class="mk" data-at="2.45">2.5%</span> late interest per month. It is calculated for every month the invoice stays overdue.</p><hr class="cut">
+      <blockquote><p><span class="mk" data-at="3.3" data-dur="0.7">Overdue invoices are charged 2.5% late interest per month.</span></p></blockquote><hr class="cut">
+      <p class="foot">3 s</p>
+      <span class="how">The full rule</span>
+      <p class="passage"><span class="mk" data-at="3.3" data-dur="0.7">Overdue invoices are charged 2.5% late interest per month</span>. A customer with an invoice more than 60 days overdue gets no new shipments until the debt is paid. Only the finance manager can lift this.</p>
     </div>
   </div>
-  <div class="q" style="left:640px;top:128px;width:580px;font-size:48px"><span class="type" data-at="0.15" data-cps="36" data-text="Geç ödenen faturaya aylık ne kadar faiz biner?"></span><i class="rule" data-at="0.1"></i></div>
-  <div class="tr" style="left:642px;top:262px;width:580px"><span class="rv" data-at="1.45"><span>asked in Turkish: “How much monthly interest<br>on a late invoice?”</span></span></div>
-  <div class="cap" style="left:638px;top:420px">
+  <div class="q" style="left:640px;top:128px;width:580px;font-size:48px"><span class="type" data-at="0.15" data-cps="36" data-text="How much interest on a late invoice per month?"></span><i class="rule" data-at="0.1"></i></div>
+  <div class="cap" style="left:638px;top:350px">
     <span class="rv" data-at="2.35"><span>House rules,</span></span>
     <span class="rv" data-at="3.2"><span>quoted word</span></span>
     <span class="rv" data-at="3.32"><span>for word.</span></span>
@@ -142,13 +140,13 @@ blockquote p{margin:0}
   <div class="slot" style="left:668px;top:40px;width:588px"></div>
   <div class="holder" style="left:686px;top:48px" data-scale="1.38">
     <div class="slip day" data-at="1.1" data-pdur="0.7">
-      <p class="asked">Gün başı fişi, 13 Aralık 2026</p><hr class="cut">
-      <p class="measure">Bakılacak 4 konu</p>
-      <p class="meaning">Sormadan önce bilmek isteyeceklerin. Bunları model değil, sabit sorgular buldu.</p>
-      <div class="finding"><div><span>3 ürün asgari stoğun altında</span><span class="mark">+</span></div></div>
-      <div class="finding"><div><span>71 müşteride vadesi geçmiş <span class="mk" data-at="2.2">1.376.835,03 TL</span> alacak var</span><span class="mark">+</span></div></div>
-      <div class="finding"><div><span>1 üründe alış fiyatı son 90 günde %10 veya daha fazla arttı</span><span class="mark">+</span></div></div>
-      <div class="finding"><div><span>3 faturanın tutarı siparişiyle uyuşmuyor</span><span class="mark">+</span></div></div>
+      <p class="asked">Start of day, 13 December 2026</p><hr class="cut">
+      <p class="measure">4 things to check</p>
+      <p class="meaning">What you would want to know before asking. Found by fixed queries, not by the model.</p>
+      <div class="finding"><div><span>3 products below minimum stock</span><span class="mark">+</span></div></div>
+      <div class="finding"><div><span>71 customers owe <span class="mk" data-at="2.2">1.376.835,03 TL</span> past due</span><span class="mark">+</span></div></div>
+      <div class="finding"><div><span>1 product’s purchase price rose 10% or more in 90 days</span><span class="mark">+</span></div></div>
+      <div class="finding"><div><span>3 invoices do not match their orders</span><span class="mark">+</span></div></div>
     </div>
   </div>
 </section>
@@ -165,7 +163,7 @@ blockquote p{margin:0}
     <div class="fact" data-at="1.36"><b>100% local</b><span>small models, one laptop GPU</span></div>
   </div>
   <div class="url"><span class="rv" data-at="1.8"><span>github.com/rildir/aurora-asistan</span></span></div>
-  <div class="note"><span class="rv" data-at="1.95"><span>Real answers from a run on my laptop.<br>Measured on my own question sets.</span></span></div>
+  <div class="note"><span class="rv" data-at="1.95"><span>Answers from a real run, translated from Turkish.<br>Measured on my own question sets.</span></span></div>
 </section>
 
 <div id="wipe"></div>

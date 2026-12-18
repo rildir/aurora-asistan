@@ -104,6 +104,11 @@ def test_searching_by_meaning_embeds_each_passage_once(tmp_path: Path) -> None:
     search(CHUNKS, "stok", "meaning", Vectors(again, tmp_path / "deep" / "vectors.json"))
     assert [len(call) for call in again.calls] == [1]
 
+    other = CountsWords()
+    other.model = "another-embedder"  # type: ignore[attr-defined]
+    search(CHUNKS, "stok", "meaning", Vectors(other, tmp_path / "deep" / "vectors.json"))
+    assert [len(call) for call in other.calls] == [32, 1]
+
 
 def test_searching_by_meaning_without_an_embedder_is_an_error() -> None:
     with pytest.raises(ValueError):

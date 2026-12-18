@@ -27,14 +27,14 @@ from aurora.docs.chunks import load as load_docs
 from aurora.docs.library import Library
 from aurora.docs.search import Vectors, search
 from aurora.invoice.reader import UnreadableInvoice, read_invoice
-from aurora.llm import ModelError, OllamaEmbedder, OllamaModel
+from aurora.llm import ModelError, OllamaModel, OpenAIModel, chat_model, embedder
 
 
 def _read(args: argparse.Namespace) -> int:
     if not args.image.is_file():
         print(f"No such file: {args.image}", file=sys.stderr)
         return 2
-    model = OllamaModel(model=args.model)
+    model = chat_model(args.model)
     started = time.perf_counter()
     try:
         reading = read_invoice(args.image.read_bytes(), model)
@@ -65,7 +65,7 @@ def _eval(args: argparse.Namespace) -> int:
     if not cases:
         print(f"No invoices with answers in {args.folder}", file=sys.stderr)
         return 2
-    model = OllamaModel(model=args.model)
+    model = chat_model(args.model)
     results = []
     try:
         for result in evaluation.run(cases, model, pause=args.pause):
@@ -106,14 +106,14 @@ def _demo_db(path: Path) -> Path:
     return path
 
 
-def _checker(args: argparse.Namespace) -> OllamaModel | None:
-    return OllamaModel(model=args.checker) if args.checker else None
+def _checker(args: argparse.Namespace) -> OllamaModel | OpenAIModel | None:
+    return chat_model(args.checker) if args.checker else None
 
 
 def _ask(args: argparse.Namespace) -> int:
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     db = open_read_only(_demo_db(args.db))
-    model = OllamaModel(model=args.model)
+    model = chat_model(args.model)
     started = time.perf_counter()
     try:
         got = ask(args.question, model, db, demo.TODAY, _checker(args))
@@ -131,7 +131,7 @@ def _ask_eval(args: argparse.Namespace) -> int:
         return 2
     questions = ask_evaluation.load_questions(args.questions)[: args.limit]
     db = open_read_only(_demo_db(args.db))
-    model = OllamaModel(model=args.model)
+    model = chat_model(args.model)
     results = []
     try:
         if args.checker:
@@ -178,7 +178,7 @@ VECTORS = Path(".aurora/doc-vectors.json")
 def _vectors(args: argparse.Namespace) -> Vectors | None:
     if args.search == "words":
         return None
-    return Vectors(OllamaEmbedder(model=args.embedder), VECTORS)
+    return Vectors(embedder(args.embedder), VECTORS)
 
 
 def _docs_ask(args: argparse.Namespace) -> int:
@@ -186,7 +186,7 @@ def _docs_ask(args: argparse.Namespace) -> int:
     chunks = load_docs(args.docs)
     try:
         found = search(chunks, args.question, args.search, _vectors(args), args.top)
-        got = answer(args.question, found, OllamaModel(model=args.model))
+        got = answer(args.question, found, chat_model(args.model))
     except ModelError as error:
         print(error, file=sys.stderr)
         return 2
@@ -207,7 +207,7 @@ def _docs_eval(args: argparse.Namespace) -> int:
             methods = ["words"] if vectors is None else ["words", "meaning", "both"]
             text = docs_evaluation.search_report(questions, chunks, methods, vectors)  # type: ignore[arg-type]
         else:
-            model = OllamaModel(model=args.model)
+            model = chat_model(args.model)
             results = []
             for result in docs_evaluation.run(
                 questions, chunks, model, args.search, _vectors(args), top=args.top
@@ -237,7 +237,7 @@ def _route_eval(args: argparse.Namespace) -> int:
     cases = route_eval.load_cases(
         data_sets, samples / "doc-questions.json", labelled=samples / "route-fresh.json"
     )
-    model = OllamaModel(model=args.model)
+    model = chat_model(args.model)
     results = []
     try:
         for result in route_eval.run(cases, model):
@@ -273,10 +273,10 @@ def _serve(args: argparse.Namespace) -> int:
 
     rules = None
     if not args.no_docs:
-        vectors = Vectors(OllamaEmbedder(model=args.embedder), VECTORS)
+        vectors = Vectors(embedder(args.embedder), VECTORS)
         rules = Library(load_docs(args.docs), vectors)
     app = create_app(
-        OllamaModel(model=args.model),
+        chat_model(args.model),
         _demo_db(args.db),
         demo.TODAY,
         args.journal,
@@ -294,12 +294,12 @@ def main(argv: list[str] | None = None) -> int:
 
     read = commands.add_parser("read", help="read an invoice image")
     read.add_argument("image", type=Path)
-    read.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
+    read.add_argument("--model", help="model name (default: gemma3:4b on Ollama)")
     read.set_defaults(run=_read)
 
     measure = commands.add_parser("eval", help="measure the reader on invoices with known answers")
     measure.add_argument("folder", type=Path)
-    measure.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
+    measure.add_argument("--model", help="model name (default: gemma3:4b on Ollama)")
     measure.add_argument("--limit", type=int, help="only the first N invoices")
     measure.add_argument(
         "--pause", type=float, default=1.0, help="seconds to rest between invoices"
@@ -310,7 +310,7 @@ def main(argv: list[str] | None = None) -> int:
 
     question = commands.add_parser("ask", help="ask the demo company a question in Turkish")
     question.add_argument("question")
-    question.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
+    question.add_argument("--model", help="model name (default: gemma3:4b on Ollama)")
     question.add_argument("--db", type=Path, default=DEMO_DB, help="where the demo database lives")
     question.set_defaults(run=_ask)
 
@@ -318,7 +318,7 @@ def main(argv: list[str] | None = None) -> int:
     ask_measure.add_argument(
         "questions", type=Path, nargs="?", default=Path("samples/questions.json")
     )
-    ask_measure.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
+    ask_measure.add_argument("--model", help="model name (default: gemma3:4b on Ollama)")
     ask_measure.add_argument(
         "--db", type=Path, default=DEMO_DB, help="where the demo database lives"
     )
@@ -337,7 +337,7 @@ def main(argv: list[str] | None = None) -> int:
     log.set_defaults(run=_log)
 
     serve = commands.add_parser("serve", help="open the page where you can ask questions")
-    serve.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
+    serve.add_argument("--model", help="model name (default: gemma3:4b on Ollama)")
     serve.add_argument("--db", type=Path, default=DEMO_DB, help="where the demo database lives")
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument(
@@ -356,7 +356,7 @@ def main(argv: list[str] | None = None) -> int:
     serve.set_defaults(run=_serve)
 
     routing = commands.add_parser("route-eval", help="measure where questions are sent")
-    routing.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
+    routing.add_argument("--model", help="model name (default: gemma3:4b on Ollama)")
     routing.add_argument("--out", type=Path, help="also write the report to this file")
     routing.set_defaults(run=_route_eval)
 
@@ -373,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
     docs_measure.add_argument("--out", type=Path, help="also write the report to this file")
     docs_measure.set_defaults(run=_docs_eval)
     for command in (docs_question, docs_measure):
-        command.add_argument("--model", help="Ollama model name (default: gemma3:4b)")
+        command.add_argument("--model", help="model name (default: gemma3:4b on Ollama)")
         command.add_argument("--docs", type=Path, default=DOCS, help="folder of markdown files")
         command.add_argument(
             "--search",

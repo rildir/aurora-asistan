@@ -200,6 +200,24 @@ compose up`. CI builds the image, starts it, opens the page and asks one questio
 behind it. I have also run it on Windows with Docker Desktop and Ollama on the host, and asked
 questions through the page (that is the demo above). Linux with a host Ollama is untested.
 
+### With another model server
+
+Ollama is the default. The same code also talks to any server that speaks the OpenAI chat and
+embeddings API (OpenAI itself, vLLM, LM Studio, Ollama's own `/v1`):
+
+```
+AURORA_PROVIDER=openai
+AURORA_API_BASE=https://api.openai.com/v1
+AURORA_API_KEY=...
+AURORA_MODEL=<chat model>
+AURORA_EMBEDDER=<embedding model>
+```
+
+The key is read from the environment and sent only as a header. Every number in this README was
+measured with the local models. I have tested this path against a fake server only, not against
+a paid API, so I can't say how a hosted model scores on my question sets. Changing the embedder
+means the document vectors are built again on the next question.
+
 The tests need no model:
 
 ```
@@ -225,6 +243,9 @@ pytest
 - [x] One box on the page for both kinds of question
 - [x] Routing, measured (140 of 141, second run)
 - [x] One command to run it: `docker compose up --build`, Ollama stays on your machine
+- [x] A second provider: any server with the OpenAI API. Tested against a fake server, not measured
+- [ ] A vector database for the passages instead of a file
+- [ ] Questions that need two queries ("the store that fell the most, and what it is owed")
 
 ## The invoice reader
 

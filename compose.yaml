@@ -7,6 +7,11 @@ services:
       - "8000:8000"
     environment:
       OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      AURORA_PROVIDER: ${AURORA_PROVIDER:-ollama}
+      AURORA_API_BASE: ${AURORA_API_BASE:-}
+      AURORA_API_KEY: ${AURORA_API_KEY:-}
+      AURORA_MODEL: ${AURORA_MODEL:-}
+      AURORA_EMBEDDER: ${AURORA_EMBEDDER:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

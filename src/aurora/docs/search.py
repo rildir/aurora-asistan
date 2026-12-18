@@ -74,7 +74,9 @@ class Vectors:
             self._known = json.loads(cache.read_text(encoding="utf-8"))
 
     def of(self, texts: Sequence[str]) -> list[list[float]]:
-        keys = [hashlib.sha256(text.encode("utf-8")).hexdigest() for text in texts]
+        # The embedder's name is part of the key: vectors from two models cannot be compared.
+        made_by = str(getattr(self.embedder, "model", ""))
+        keys = [hashlib.sha256(f"{made_by}\n{text}".encode()).hexdigest() for text in texts]
         new = {key: text for key, text in zip(keys, texts, strict=True) if key not in self._known}
         if new:
             embedded = self.embedder.embed(list(new.values()))

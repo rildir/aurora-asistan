@@ -9,7 +9,7 @@ import pytest
 
 from aurora.invoice import UnreadableInvoice, read_invoice
 from aurora.invoice.reader import EXTRACTION_SCHEMA
-from aurora.llm import ModelError, OllamaModel
+from aurora.llm import ModelError, OllamaModel, OpenAIEmbedder, OpenAIModel, chat_model
 
 EXPECTED = (
     Path(__file__).parent.parent / "samples/invoices/kzr-2026-0001.expected.json"
@@ -107,3 +107,56 @@ def test_an_error_from_ollama_is_a_model_error() -> None:
         ollama(lambda request: httpx.Response(404, json={"error": "model not found"})).read_json(
             "oku", b"", {}
         )
+
+
+def openai_server(seen: list[httpx.Request], body: dict[str, Any]) -> httpx.Client:
+    def respond(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json=body)
+
+    return httpx.Client(transport=httpx.MockTransport(respond))
+
+
+def test_openai_model_sends_the_schema_and_the_key_as_a_header() -> None:
+    seen: list[httpx.Request] = []
+    body = {"choices": [{"message": {"content": '{"ok": true}'}}]}
+    model = OpenAIModel(
+        model="some-model", base="http://server/v1/", key="s3cret", client=openai_server(seen, body)
+    )
+    assert model.answer_json("soru", {"type": "object"}) == '{"ok": true}'
+    sent = json.loads(seen[0].content)
+    assert str(seen[0].url) == "http://server/v1/chat/completions"
+    assert seen[0].headers["authorization"] == "Bearer s3cret"
+    assert sent["temperature"] == 0
+    assert sent["response_format"]["json_schema"]["schema"] == {"type": "object"}
+    assert "s3cret" not in seen[0].content.decode()
+
+
+def test_openai_model_keeps_the_reply_out_of_the_error() -> None:
+    def refuse(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(401, json={"error": "bad key s3cret"})
+
+    client = httpx.Client(transport=httpx.MockTransport(refuse))
+    model = OpenAIModel(model="m", base="http://server/v1", key="s3cret", client=client)
+    with pytest.raises(ModelError) as caught:
+        model.answer_json("soru", {})
+    assert "401" in str(caught.value)
+    assert "s3cret" not in str(caught.value)
+
+
+def test_openai_embedder_puts_vectors_back_in_order() -> None:
+    body = {"data": [{"index": 1, "embedding": [2, 2]}, {"index": 0, "embedding": [1, 1]}]}
+    got = OpenAIEmbedder(model="e", base="http://server/v1", client=openai_server([], body)).embed(
+        ["bir", "iki"]
+    )
+    assert got == [[1.0, 1.0], [2.0, 2.0]]
+
+
+def test_provider_is_ollama_unless_told_otherwise(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("AURORA_PROVIDER", raising=False)
+    assert isinstance(chat_model("gemma3:4b"), OllamaModel)
+    monkeypatch.setenv("AURORA_PROVIDER", "openai")
+    assert isinstance(chat_model("some-model"), OpenAIModel)
+    monkeypatch.setenv("AURORA_PROVIDER", "elsewhere")
+    with pytest.raises(ModelError):
+        chat_model("x")

@@ -8,6 +8,15 @@ leaves the machine. The company in the demo, Aurora Dağıtım, is made up.
 
 This is an early version that I'm building in the open.
 
+## Demo
+
+![Six steps: a question about the records, the query behind it, a question about the rules with the quoted sentence, a refused delete, and a question with no answer](docs/media/aurora-demo.gif)
+
+Recorded on my laptop, with Ollama and `gemma3:4b` answering through the page. The card that says
+"Cevaplanamadı" next to the rule answer is a real miss: the wedding deposit rule is in the
+documents and the small model did not find it. It is one of the three wrong refusals in the
+[document run](docs/eval/2026-12-15-docs-second-run.md). A longer version: [docs/media/aurora-demo.mp4](docs/media/aurora-demo.mp4).
+
 ## How it fits together
 
 One box on the page. The model is used for two small things, picking a plan and quoting a

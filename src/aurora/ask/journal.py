@@ -6,10 +6,12 @@ when an answer was wrong: did the model pick the wrong plan, or did the mending 
 
 import json
 from collections import Counter
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from aurora import timing
 from aurora.ask.assistant import Trace
 
 SHOWN = 20
@@ -26,8 +28,16 @@ ENDINGS = {
 }
 
 
-def write(path: Path, trace: Trace, seconds: float, model: str, now: datetime) -> None:
-    entry = {
+def write(
+    path: Path,
+    trace: Trace,
+    seconds: float,
+    model: str,
+    now: datetime,
+    steps: Sequence[timing.Step] = (),
+) -> None:
+    """`steps`: where the seconds went, if somebody was keeping time."""
+    entry: dict[str, Any] = {
         "at": now.isoformat(timespec="seconds"),
         "question": trace.question,
         "ended": trace.ended,
@@ -38,6 +48,8 @@ def write(path: Path, trace: Trace, seconds: float, model: str, now: datetime) -
         "seconds": round(seconds, 2),
         "model": model,
     }
+    if steps:
+        entry["steps"] = timing.totals(steps)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as file:
         file.write(json.dumps(entry, ensure_ascii=False) + "\n")
@@ -83,6 +95,11 @@ def summary(entries: list[dict[str, Any]]) -> str:
             f"Cevaplananların {len(fixed)} tanesinde kod modelin planını düzeltti."
             f" Ortalama {mean:.1f} sn, en yavaşı {slowest:.1f} sn."
         )
+    # Older lines have no steps: the journal was kept before the clock was.
+    timed = [entry["steps"] for entry in entries if entry.get("steps")]
+    table = timing.report(timed)
+    if table:
+        parts.append(f"Zaman nereye gitti ({len(timed)} soru)\n{table}")
     refused = [entry for entry in entries if entry["ended"] != "answered"][-SHOWN:]
     if refused:
         lines = [f"  - {entry['question']}\n      {entry['reason']}" for entry in refused]

@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 from aurora import brief as morning
-from aurora import demo, route_eval
+from aurora import demo, route_eval, timing
 from aurora import eval as evaluation
 from aurora.ask import evaluate as ask_evaluation
 from aurora.ask import journal
@@ -119,10 +119,11 @@ def _ask(args: argparse.Namespace) -> int:
     started = time.perf_counter()
     try:
         got: Answer | Chain | Refusal
-        if args.two_step:
-            got = ask_chained(args.question, model, db, demo.TODAY)[0]
-        else:
-            got = ask(args.question, model, db, demo.TODAY, _checker(args))
+        with timing.recording() as steps:
+            if args.two_step:
+                got = ask_chained(args.question, model, db, demo.TODAY)[0]
+            else:
+                got = ask(args.question, model, db, demo.TODAY, _checker(args))
     except ModelError as error:
         print(error, file=sys.stderr)
         return 2
@@ -131,6 +132,9 @@ def _ask(args: argparse.Namespace) -> int:
     else:
         print(got.reason if isinstance(got, Refusal) else as_text(got))
     print(f"\n{model.model}, {time.perf_counter() - started:.1f} s", file=sys.stderr)
+    if args.timing:
+        for name, seconds in timing.totals(steps).items():
+            print(f"  {timing.LABELS.get(name, name)}: {seconds:.2f} s", file=sys.stderr)
     return 1 if isinstance(got, Refusal) else 0
 
 
@@ -334,6 +338,7 @@ def main(argv: list[str] | None = None) -> int:
     question.add_argument("question")
     question.add_argument("--model", help="model name (default: gemma3:4b on Ollama)")
     question.add_argument("--db", type=Path, default=DEMO_DB, help="where the demo database lives")
+    question.add_argument("--timing", action="store_true", help="also print where the time went")
     question.set_defaults(run=_ask)
 
     ask_measure = commands.add_parser("ask-eval", help="measure the assistant on known questions")

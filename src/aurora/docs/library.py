@@ -6,6 +6,7 @@ from aurora.docs.answer import DocAnswer, NotCovered, answer
 from aurora.docs.chunks import Chunk
 from aurora.docs.search import Method, Vectors, search
 from aurora.llm import TextModel
+from aurora.timing import step
 
 
 @dataclass(frozen=True)
@@ -16,5 +17,7 @@ class Library:
     top: int = 1
 
     def ask(self, question: str, model: TextModel) -> DocAnswer | NotCovered:
-        found = search(self.chunks, question, self.method, self.vectors, self.top)
-        return answer(question, found, model)
+        with step("search"):
+            found = search(self.chunks, question, self.method, self.vectors, self.top)
+        with step("answer"):
+            return answer(question, found, model)

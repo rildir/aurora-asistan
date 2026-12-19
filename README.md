@@ -202,6 +202,24 @@ aurora docs-eval --search-only
 and where the code had to correct the plan the model picked. The file stays on your machine, in
 `.aurora/questions.jsonl`.
 
+It also shows where the time went. Each question is timed step by step (the router, the lookup,
+the plan, the query, or the search and the quoted answer), and the log gives the median and the
+slow end of every step and how much of the total was spent waiting for a model:
+
+```
+Zaman nereye gitti (38 soru)
+  adım                          kaç kez   ortanca       %95   pay
+  yönlendirme (model)                38    0.41 s    0.62 s   ...
+  dönem ve değerleri bulma           31    0.00 s    0.01 s   ...
+  plan seçimi (model)                31    0.58 s    0.93 s   ...
+  sorguyu kurup çalıştırma           31    0.00 s    0.01 s   ...
+```
+
+The figures above only show the shape of the table. I have not measured this on real questions
+yet, so there is no number here to quote. `aurora ask --timing "..."` prints the same steps for
+one question. There is no tracing service behind it: a context variable, a list and a line in the
+journal. Outside a recording a step costs nothing.
+
 ### With Docker
 
 ```
@@ -282,6 +300,8 @@ pytest
 - [x] A second provider: any server with the OpenAI API. Tested against a fake server, not measured
 - [x] Qdrant for the passages as an option. The file stays the default, 32 passages do not need more
 - [x] Questions that need two queries, measured (14 of 16, and one question lost on the main set). Off by default
+- [x] Where the time goes: every step timed, written to the journal, summed up in `aurora log`
+- [ ] The timing table from a day of real questions
 
 ## The invoice reader
 

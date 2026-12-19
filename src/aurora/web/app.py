@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+from aurora import timing
 from aurora.ask import journal as journal_file
 from aurora.ask.assistant import Refusal, Trace, ask_traced, number
 from aurora.ask.describe import day_text, describe
@@ -48,17 +49,21 @@ def create_app(
     def page() -> str:
         return PAGE.read_text(encoding="utf-8")
 
-    def written(trace: Trace, started: float) -> float:
+    def written(trace: Trace, started: float, steps: list[timing.Step]) -> float:
         elapsed = time.perf_counter() - started
         if journal is not None:
-            journal_file.write(journal, trace, elapsed, str(getattr(model, "model", "?")), now())
+            name = str(getattr(model, "model", "?"))
+            journal_file.write(journal, trace, elapsed, name, now(), steps)
         return round(elapsed, 1)
 
-    def from_the_rules(question: str, rules: Library, started: float) -> dict[str, Any]:
+    def from_the_rules(
+        question: str, rules: Library, started: float, steps: list[timing.Step]
+    ) -> dict[str, Any]:
         got = rules.ask(question, model)
         if not isinstance(got, DocAnswer):
             trace = Trace(question, "rule_not_covered", reason=got.reason)
-            return {"kind": "refusal", "reason": got.reason, "seconds": written(trace, started)}
+            seconds = written(trace, started, steps)
+            return {"kind": "refusal", "reason": got.reason, "seconds": seconds}
         trace = Trace(
             question, "rule_answered", reason=f"{got.source.title} / {got.source.section}"
         )
@@ -69,18 +74,25 @@ def create_app(
             "title": got.source.title,
             "section": got.source.section,
             "passage": got.source.text,
-            "seconds": written(trace, started),
+            "seconds": written(trace, started, steps),
         }
+
+    def sent_to_the_rules(question: str) -> bool:
+        with timing.step("route"):
+            return route(question, model).kind == "docs"
 
     @app.post("/api/ask")
     def answer(asked: Asked) -> dict[str, Any]:
+        with timing.recording() as steps:
+            return answered(asked.question.strip(), steps)
+
+    def answered(question: str, steps: list[timing.Step]) -> dict[str, Any]:
         started = time.perf_counter()
-        question = asked.question.strip()
         # Writing and "these ones" are refused the same way wherever the question would go.
         plain = not asks_to_change(question) and not refers_back(question)
         try:
-            if library is not None and plain and route(question, model).kind == "docs":
-                return from_the_rules(question, library, started)
+            if library is not None and plain and sent_to_the_rules(question):
+                return from_the_rules(question, library, started, steps)
             # A connection per request: SQLite connections do not cross threads.
             db = open_read_only(db_path)
             try:
@@ -89,7 +101,7 @@ def create_app(
                 db.close()
         except ModelError as error:
             return {"kind": "error", "message": f"Modele ulaşılamadı. {error}"}
-        seconds = written(trace, started)
+        seconds = written(trace, started, steps)
         if isinstance(got, Refusal):
             return {"kind": "refusal", "reason": got.reason, "seconds": seconds}
         said = describe(got, today)

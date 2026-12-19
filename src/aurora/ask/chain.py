@@ -18,6 +18,7 @@ from aurora.ask.linking import asks_to_change, refers_back
 from aurora.ask.planner import FILTERABLE
 from aurora.ask.query import Answer
 from aurora.llm import TextModel
+from aurora.timing import step
 
 HOLE = "BULUNAN"
 
@@ -116,7 +117,8 @@ def ask_chained(
     # These are refused before any model is asked, exactly as for a single question.
     if asks_to_change(question) or refers_back(question):
         return ask_traced(question, model, db, today)
-    halves = split(question, model)
+    with step("split"):
+        halves = split(question, model)
     if halves is None:
         return ask_traced(question, model, db, today)
 

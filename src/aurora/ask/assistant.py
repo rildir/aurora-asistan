@@ -12,6 +12,7 @@ from aurora.ask.planner import NoPlan, make_plan
 from aurora.ask.query import Answer, run_plan
 from aurora.ask.verify import answers_it, calculation_text
 from aurora.llm import TextModel
+from aurora.timing import step
 
 Ended = Literal[
     "asks_to_change",
@@ -47,7 +48,9 @@ def second_look(
     answer: Answer, trace: Trace, checker: TextModel, today: date
 ) -> tuple[Answer | Refusal, Trace]:
     """Let a second model say whether the calculation is what the question asked for."""
-    if answers_it(trace.question, answer, checker, today):
+    with step("check"):
+        right = answers_it(trace.question, answer, checker, today)
+    if right:
         return answer, trace
     reason = "Bunu tam karşılayan bir hesabım yok. En yakını şuydu: " + calculation_text(
         answer, today
@@ -81,12 +84,15 @@ def ask_traced(
     missing = not_recorded(question)
     if missing is not None:
         return refuse("not_recorded", missing)
-    known = mentions(db, question)
-    plan = make_plan(question, model, today, known)
+    with step("lookup"):
+        known = mentions(db, question)
+    with step("plan"):
+        plan = make_plan(question, model, today, known)
     if isinstance(plan, NoPlan):
         return refuse("no_plan", plan.reason)
     try:
-        answer = run_plan(db, mend(db, plan, question, known), today)
+        with step("query"):
+            answer = run_plan(db, mend(db, plan, question, known), today)
     except PlanError as error:
         return refuse("plan_error", str(error), plan)
     trace = Trace(question, "answered", plan, answer.plan, len(answer.rows))

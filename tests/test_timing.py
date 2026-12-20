@@ -8,7 +8,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from aurora import timing
-from aurora.ask import journal
+from aurora.ask import evaluate, journal
+from aurora.ask.query import open_read_only
 from aurora.cli import main
 from aurora.demo import TODAY, build
 from aurora.docs.chunks import Chunk
@@ -147,3 +148,28 @@ def test_the_log_shows_the_table_and_reads_older_lines_without_steps(
     assert "2 soru" in out
     assert "Zaman nereye gitti (1 soru)" in out
     assert "plan seçimi (model)" in out
+
+
+def test_an_evaluation_run_keeps_the_steps_of_every_question(db_path: Path) -> None:
+    questions = evaluate.load_questions(Path("samples/questions.json"))[:3]
+    results = list(evaluate.run(questions, Says(), open_read_only(db_path), TODAY))
+    assert all(
+        list(r.steps) == ["lookup", "plan", "query"] for r in results if r.outcome != "refused"
+    )
+    text = evaluate.report(results, "test-model")
+    assert "## Where the time went" in text
+    assert "| picking the plan (model) | 3 |" in text
+    assert "of the measured time was spent waiting for a model." in text
+    assert "- Half the questions took under" in text
+
+
+def test_a_report_without_steps_has_no_timing_section() -> None:
+    text = evaluate.report([evaluate.Result("soru", "right", 1.2)], "test-model")
+    assert "Where the time went" not in text
+    assert "- Half the questions took under 1.2 s, 95% under 1.2 s" in text
+
+
+def test_the_markdown_table_carries_the_same_figures() -> None:
+    table = timing.markdown_table([{"plan": 0.5, "query": 0.5}, {"plan": 1.5}])
+    assert "| picking the plan (model) | 2 | 1.00 s | 1.50 s | 80% |" in table
+    assert table.endswith("80% of the measured time was spent waiting for a model.")

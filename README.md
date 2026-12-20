@@ -217,7 +217,8 @@ Zaman nereye gitti (38 soru)
 
 The figures above only show the shape of the table. I have not measured this on real questions
 yet, so there is no number here to quote. `aurora ask --timing "..."` prints the same steps for
-one question. There is no tracing service behind it: a context variable, a list and a line in the
+one question, and `aurora ask-eval` now writes the table into its report, next to the median and
+the 95th percentile of the whole question. The next measured run brings the real figures with it. There is no tracing service behind it: a context variable, a list and a line in the
 journal. Outside a recording a step costs nothing.
 
 ### With Docker

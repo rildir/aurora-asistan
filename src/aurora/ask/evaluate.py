@@ -10,12 +10,14 @@ The number that matters most is `wrong`: an answer that looks fine and is not.
 import json
 import sqlite3
 import time
-from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from collections.abc import Callable, Iterator, Mapping
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from statistics import median
 from typing import Literal
 
+from aurora import timing
 from aurora.ask.assistant import Refusal, Trace, ask_traced, second_look
 from aurora.ask.chain import HOLE, Chain, ask_chained
 from aurora.ask.plan import Plan
@@ -42,6 +44,8 @@ class Result:
     outcome: Outcome
     seconds: float
     note: str = ""
+    # Where those seconds went, step by step. Empty when nobody kept time.
+    steps: Mapping[str, float] = field(default_factory=dict)
 
 
 def load_questions(path: Path) -> list[Question]:
@@ -98,26 +102,33 @@ def run(
     With `two_step`, every question is first offered to the splitter. A two-step question that
     comes back as a single answer is wrong, and so is a single question that got split.
     """
-    planned: list[tuple[Answer | Refusal, Trace, float]] = []
+    planned: list[tuple[Answer | Refusal, Trace, float, list[timing.Step]]] = []
     if checker is not None:
         for question in questions:
             started = clock()
-            planned.append((*ask_traced(question.text, model, db, today), clock() - started))
+            with timing.recording() as first_steps:
+                first = ask_traced(question.text, model, db, today)
+            planned.append((*first, clock() - started, first_steps))
     for index, question in enumerate(questions):
         started = clock()
         split_in_two = False
+        steps: list[timing.Step]
         if two_step:
-            chained, trace = ask_chained(question.text, model, db, today)
+            with timing.recording() as steps:
+                chained, trace = ask_chained(question.text, model, db, today)
             split_in_two = isinstance(chained, Chain)
             got = chained.second if isinstance(chained, Chain) else chained
             seconds = clock() - started
         elif checker is None:
-            got, trace = ask_traced(question.text, model, db, today)
+            with timing.recording() as steps:
+                got, trace = ask_traced(question.text, model, db, today)
             seconds = clock() - started
         else:
-            got, trace, seconds = planned[index]
+            got, trace, seconds, steps = planned[index]
             if not isinstance(got, Refusal):
-                got, trace = second_look(got, trace, checker, today)
+                with timing.recording() as checking:
+                    got, trace = second_look(got, trace, checker, today)
+                steps = [*steps, *checking]
                 seconds += clock() - started
         outcome: Outcome
         if question.plan is None:
@@ -140,7 +151,7 @@ def run(
             note = "" if right else got.plan.model_dump_json(exclude_defaults=True)
             if not right and two_step:
                 note += " (split in two)" if split_in_two else " (not split)"
-        yield Result(question.text, outcome, seconds, note)
+        yield Result(question.text, outcome, seconds, note, timing.totals(steps))
         if pause:
             time.sleep(pause)
 
@@ -150,7 +161,8 @@ def report(results: list[Result], model_name: str) -> str:
     answerable = count["right"] + count["wrong"] + count["refused"]
     unanswerable = count["rightly_refused"] + count["answered_unanswerable"]
     silent = count["wrong"] + count["answered_unanswerable"]
-    seconds = sum(r.seconds for r in results) / len(results)
+    took = [r.seconds for r in results]
+    seconds = sum(took) / len(took)
 
     def share(part: int, whole: int) -> str:
         return f"{part}/{whole} ({100 * part / whole:.0f}%)" if whole else "0/0"
@@ -164,9 +176,14 @@ def report(results: list[Result], model_name: str) -> str:
         f"- Questions it should refuse, refused: {share(count['rightly_refused'], unanswerable)}",
         f"- Silent mistakes in total: {silent}",
         f"- Seconds per question: {seconds:.1f}",
+        f"- Half the questions took under {median(took):.1f} s,"
+        f" 95% under {timing.percentile(took, 0.95):.1f} s",
     ]
     problems = [r for r in results if r.outcome not in ("right", "rightly_refused")]
     if problems:
         lines += ["", "## Not right", ""]
         lines += [f"- [{r.outcome}] {r.question} → {r.note}" for r in problems]
+    table = timing.markdown_table([r.steps for r in results if r.steps])
+    if table:
+        lines += ["", "## Where the time went", "", table]
     return "\n".join(lines) + "\n"

@@ -8,7 +8,7 @@ have to know whether anyone is watching the clock.
 
 import math
 import time
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -77,7 +77,42 @@ def percentile(values: Sequence[float], share: float) -> float:
     return ordered[max(math.ceil(share * len(ordered)), 1) - 1]
 
 
-def report(per_question: Sequence[dict[str, float]]) -> str:
+# The same steps for a report written in English (the evaluation notes are).
+ENGLISH = {
+    "route": "routing (model)",
+    "split": "splitting in two (model)",
+    "lookup": "finding the period and values",
+    "plan": "picking the plan (model)",
+    "query": "building and running the query",
+    "check": "second model's check",
+    "search": "searching the rules (embedding)",
+    "answer": "quoted answer (model)",
+}
+
+
+def markdown_table(per_question: Sequence[Mapping[str, float]]) -> str:
+    """The same figures as `report`, as a Markdown table in English."""
+    names: list[str] = []
+    for steps in per_question:
+        names.extend(name for name in steps if name not in names)
+    everything = sum(sum(steps.values()) for steps in per_question)
+    if not names or everything <= 0:
+        return ""
+    lines = ["| Step | Ran | Median | 95% under | Share |", "| --- | ---: | ---: | ---: | ---: |"]
+    for name in names:
+        took = [steps[name] for steps in per_question if name in steps]
+        lines.append(
+            f"| {ENGLISH.get(name, name)} | {len(took)} | {median(took):.2f} s"
+            f" | {percentile(took, 0.95):.2f} s | {sum(took) / everything:.0%} |"
+        )
+    waiting = sum(
+        seconds for steps in per_question for name, seconds in steps.items() if name in MODEL_STEPS
+    )
+    lines += ["", f"{waiting / everything:.0%} of the measured time was spent waiting for a model."]
+    return "\n".join(lines)
+
+
+def report(per_question: Sequence[Mapping[str, float]]) -> str:
     """A table over many questions: how often each step ran, its median, its slow end, its share."""
     names: list[str] = []
     for steps in per_question:
